@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShowClear — permission to show client work, kept in a register</title>
+<meta name="description" content="What you may show of a client's work, where it may appear, how you are credited and the day it stops — one record per client, a link they open with no account, an A4 sheet, and a register that answers “can I still show this?” in a minute.">
+<link rel="canonical" href="https://ktown999.github.io/showclear/">
+<meta property="og:site_name" content="ShowClear">
+<meta property="og:title" content="ShowClear — you got the yes. Now keep it.">
+<meta property="og:description" content="A permission record per client: what you may show, where, how you are credited and until when. The client opens one link with no account. The register says what still stands.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ktown999.github.io/showclear/">
+<meta property="og:image" content="https://ktown999.github.io/showclear/assets/og-showclear.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ShowClear: a permission record for a client project, with the scope, the credit level, the term and the register status.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ShowClear — you got the yes. Now keep it.">
+<meta name="twitter:description" content="One record per client: what you may show, where, how you are credited, and the day it stops. A link with no login, an A4 sheet, and a register for the question six months later. $0, $9 a month or $19 once.">
+<meta name="twitter:image" content="https://ktown999.github.io/showclear/assets/og-showclear.png">
+<meta name="theme-color" content="#12161F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312161F'/%3E%3Cpath d='M9 21V11l7-3 7 3v10l-7 3z' fill='%238FB3E8'/%3E%3Cpath d='M12 14h8M12 17h5' stroke='%2312161F' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-style:normal;font-display:swap;src:url("assets/inter-400.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-style:normal;font-display:swap;src:url("assets/inter-600.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-style:normal;font-display:swap;src:url("assets/inter-700.woff2") format("woff2")}
+:root{
+  --ink:#12161F;--ink-2:#2B3140;--muted:#5A6375;--muted-2:#6F798B;
+  --bg:#F4F6F9;--card:#fff;--line:#DDE2EA;--line-2:#EBEEF4;
+  --accent:#2A4E8C;--accent-2:#1F3C6E;--accent-soft:#E6ECF7;
+  --ok:#1B5E43;--ok-soft:#E4F0E9;--warn:#8A5510;--warn-soft:#FBF2DA;--bad:#9C3A22;--bad-soft:#FBEBE4;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sh:0 1px 2px rgba(18,22,31,.04),0 10px 28px rgba(18,22,31,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;letter-spacing:-.022em;line-height:1.12}
+p{margin:0 0 14px}
+.wrap{max-width:1150px;margin:0 auto;padding:0 22px}
+.mono{font-family:var(--mono)}
+.small{font-size:13.5px}
+.tiny{font-size:11.5px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 15px;font-size:14px;font-weight:650;cursor:pointer;transition:.13s;text-decoration:none}
+.btn:hover{border-color:#C4CCD9;background:#FCFDFF;text-decoration:none}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#232937}
+.btn.violet{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.violet:hover{background:var(--accent-2)}
+.btn.lg{padding:12px 19px;font-size:15px}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:7px}
+
+nav.top{position:sticky;top:0;z-index:50;background:rgba(244,246,249,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .in{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.brand img{width:26px;height:auto;display:block;border-radius:4px}
+.brand .cb{font-size:10.5px;letter-spacing:.15em;color:var(--muted-2);font-weight:600}
+.brand .pn{font-size:15px}
+nav.top .lnk{display:flex;gap:19px;margin-left:auto;font-size:13.5px}
+nav.top .lnk a{color:var(--muted)}
+nav.top .lnk a:hover{color:var(--ink);text-decoration:none}
+nav.top .cta{margin-left:6px}
+
+header.hero{padding:56px 0 36px;position:relative;overflow:hidden}
+header.hero:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(760px 380px at 88% 0%,rgba(42,78,140,.13),transparent 62%),
+  radial-gradient(520px 300px at 0% 82%,rgba(181,118,42,.09),transparent 66%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:38px;align-items:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:6px 12px}
+.eyebrow .d{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+h1{font-size:clamp(30px,3.6vw,44px);margin:18px 0 16px;letter-spacing:-.035em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent);position:relative}
+h1 em:after{content:"";position:absolute;left:0;right:0;bottom:.05em;height:.12em;background:rgba(42,78,140,.16);border-radius:2px}
+.sub{font-size:16.5px;color:var(--muted);max-width:585px}
+.cta-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:21px}
+.micro{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;margin-top:16px;font-size:12px;color:var(--muted-2)}
+.micro span:first-child{grid-column:1/-1}
+.hint{font-size:11.5px;color:var(--muted-2)}
+.micro span{display:flex;align-items:center;gap:6px}
+.micro b{color:var(--ink-2);font-weight:650}
+
+/* hero register mock */
+.mock{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 56px rgba(18,22,31,.14);overflow:hidden;transform:rotate(-.3deg)}
+.mock-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line-2);background:#FAFBFD;font-size:11px;color:var(--muted)}
+.mock-h .ey{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.mock-h .sn{font-family:var(--mono);font-size:9.5px;color:var(--muted-2)}
+.mock-b{padding:4px 0 6px}
+.mrow{display:grid;grid-template-columns:1fr 84px;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line-2);align-items:center}
+.mrow:last-child{border-bottom:0}
+.mrow .nm{font-size:11.5px;font-weight:700;letter-spacing:-.01em}
+.mrow .pj{font-size:9.5px;color:var(--muted-2);margin-top:1px}
+.mrow .rt{text-align:right}
+.ms{display:inline-block;font-size:8px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 7px;border:1px solid transparent}
+.ms.ok{background:var(--ok-soft);color:var(--ok);border-color:#CBE0D6}
+.ms.warn{background:var(--warn-soft);color:var(--warn);border-color:#EBDCAE}
+.ms.off{background:#EEF1F5;color:var(--muted);border-color:var(--line)}
+.mfoot{padding:8px 14px;border-top:1px solid var(--line-2);background:#FAFBFD;font-size:9px;color:var(--muted-2);display:flex;justify-content:space-between;gap:8px}
+
+section.band{padding:52px 0}
+section.band.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.band-h{max-width:740px;margin-bottom:28px}
+.band-h h2{font-size:clamp(24px,2.9vw,32px);margin-bottom:11px;text-wrap:balance}
+.band-h p{font-size:15.5px;color:var(--muted);margin:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:9px}
+
+/* credit demo */
+.demo{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px;align-items:start}
+.pane{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh);overflow:hidden}
+.pane-h{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid var(--line-2);background:#FAFBFD;font-size:12px;font-weight:700}
+.pane-h .hint{font-weight:500;color:var(--muted-2);font-size:11px}
+.pane-b{padding:13px}
+.cr{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:7px;cursor:pointer;transition:.12s}
+.cr:hover{border-color:#C4CCD9}
+.cr.on{border-color:var(--accent);background:var(--accent-soft)}
+.cr .n{font-weight:700;font-size:13px;display:flex;gap:7px;align-items:center}
+.cr .n input{margin:0}
+.cr .d{font-size:11.5px;color:var(--muted);display:block;line-height:1.4;margin-top:2px}
+.cr .t{font-size:10.5px;color:var(--muted-2);display:block;margin-top:4px;line-height:1.35}
+.clause{border-left:2px solid var(--line);padding-left:12px;margin-bottom:12px}
+.clause .lb{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.clause p{font-size:12.8px;color:var(--ink-2);margin:3px 0 0;line-height:1.55}
+.clause .qs{font-family:var(--mono);font-size:11.5px;background:#FAFBFD;border:1px solid var(--line-2);border-radius:7px;padding:9px 10px;line-height:1.5;overflow-wrap:anywhere;display:block;margin-top:3px}
+.demofoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+
+/* steps + status list */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px}
+.step .n{width:26px;height:26px;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.step h3{font-size:15.5px;margin-bottom:6px}
+.step p{font-size:13px;color:var(--muted);margin:0}
+
+.regsplit{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:22px;align-items:start;margin-top:24px}
+.states{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.state{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 13px;box-shadow:var(--sh)}
+.state .lbl{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700}
+.state .ex{font-size:11.5px;color:var(--muted-2);margin-top:5px;line-height:1.4}
+.state .nx{font-size:11.5px;color:var(--ink-2);margin-top:3px}
+.why{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px 20px;box-shadow:var(--sh)}
+.why h3{font-size:15px;margin-bottom:9px}
+.why ul{margin:0;padding-left:17px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.why li{margin-bottom:6px}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--sh)}
+table.cmp{width:100%;border-collapse:collapse;font-size:12.8px;min-width:860px}
+table.cmp th,table.cmp td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:top}
+table.cmp thead th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);background:#FAFBFD;border-bottom:1px solid var(--line)}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td.us{background:#F5F8FD}
+table.cmp th.us{background:var(--accent-soft);color:var(--accent)}
+table.cmp .nm{font-weight:650}
+table.cmp .p{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.no{color:var(--muted)}
+.yes{color:var(--ok);font-weight:600}
+.note{font-size:11.5px;color:var(--muted-2);margin-top:10px;max-width:900px}
+
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;align-items:stretch;max-width:960px}
+.price{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;display:flex;flex-direction:column;box-shadow:var(--sh)}
+.price.feat{border-color:#9FB4D8;box-shadow:0 16px 38px rgba(42,78,140,.14);position:relative}
+.price.feat:before{content:"Most people";position:absolute;top:-10px;left:20px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.price .nm{font-size:14.5px;font-weight:700}
+.price .amt{font-size:33px;font-weight:700;letter-spacing:-.035em;margin:7px 0 1px}
+.price .amt span{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.price .per{font-size:11.5px;color:var(--muted-2);min-height:17px}
+.price ul{list-style:none;margin:13px 0 17px;padding:0;display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+.price li{display:flex;gap:7px;line-height:1.4}
+.price li:before{content:"✓";color:var(--accent);font-weight:800;flex:0 0 13px}
+.price li.off{color:var(--muted-2)}
+.price li.off:before{content:"–";color:var(--muted-2)}
+.price .btn{width:100%;margin-top:auto}
+.assure{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:20px;font-size:12px;color:var(--muted)}
+.assure b{color:var(--ink-2)}
+
+.faq{max-width:840px;margin:0 auto}
+details{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;overflow:hidden}
+summary{cursor:pointer;padding:15px 17px;font-weight:650;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--muted-2);font-weight:400;font-size:17px;line-height:1}
+details[open] summary:after{content:"–"}
+details .a{padding:0 17px 15px;font-size:13.5px;color:var(--ink-2);line-height:1.6}
+details .a p:last-child{margin-bottom:0}
+details .a code{font-family:var(--mono);font-size:12px;background:#EEF1F5;border-radius:4px;padding:1px 5px}
+
+.honest{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.honest .card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px}
+.honest h3{font-size:14.5px;margin-bottom:9px}
+.honest ul{margin:0;padding-left:17px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.honest li{margin-bottom:5px}
+
+footer.f{background:var(--ink);color:#AEB4C0;padding:42px 0 32px;font-size:12.5px}
+footer.f .in{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+footer.f a{color:#DDE3EC}
+footer.f .brand{color:#fff}
+footer.f .brand .cb{color:#8A92A2}
+footer.f .cols{display:flex;gap:38px;flex-wrap:wrap}
+footer.f h4{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8A92A2;margin-bottom:8px}
+footer.f ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+footer.f .legal{margin-top:24px;padding-top:16px;border-top:1px solid #29303C;font-size:11px;color:#8A92A2;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+dialog{border:0;border-radius:15px;padding:0;max-width:520px;width:calc(100% - 30px);box-shadow:0 30px 80px rgba(18,22,31,.3)}
+dialog::backdrop{background:rgba(18,22,31,.44)}
+.dlg-h{padding:19px 21px 0}
+.dlg-h h3{font-size:18px}
+.dlg-b{padding:12px 21px 6px;font-size:13.5px;color:var(--ink-2)}
+.dlg-b ul{padding-left:17px}
+.dlg-b li{margin-bottom:5px}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:8px 21px 18px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 15px;border-radius:9px;font-size:12.5px;opacity:0;pointer-events:none;transition:.18s;z-index:90;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){
+  .hero-grid,.demo,.honest,.regsplit{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .prices{grid-template-columns:1fr 1fr}
+  nav.top .lnk{display:none}
+  header.hero{padding:38px 0 24px}
+  .mock{transform:none}
+}
+@media (max-width:620px){
+  .wrap{padding:0 15px}
+  .brand .cb{display:none}
+  .brand .pn{white-space:nowrap;font-size:14px}
+  .brand img{width:22px}
+  nav.top .in{gap:10px}
+  nav.top .cta{padding:8px 11px;font-size:13px}
+  .cta-row .btn{width:100%}
+  .prices,.states{grid-template-columns:1fr}
+  .price .amt{font-size:29px}
+}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap in">
+    <a class="brand" href="#">
+      <img src="assets/corebridge_logo.png" alt="COREBRIDGE" onerror="this.style.display='none'">
+      <span class="cb">COREBRIDGE /</span><span class="pn">ShowClear</span>
+    </a>
+    <div class="lnk">
+      <a href="#credit">The credit</a>
+      <a href="#register">The register</a>
+      <a href="#what">What it does</a>
+      <a href="#compare">Where it sits</a>
+      <a href="#price">Pricing</a>
+      <a href="#faq">Questions</a>
+    </div>
+    <a class="btn primary sm cta" href="app.html">Open the workbench</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="d"></span>Portfolio permissions · one record per client</span>
+      <h1>You got the yes in a DM.<br><em>Six months later, nobody can find it.</em></h1>
+      <p class="sub">ShowClear writes a client's permission down once: what you may show, where it may appear, how you are credited, and the day it stops. Your client opens one link with no account and confirms the scope on a page that prints as one A4 sheet. Then the register answers “can I still show this?” in a minute, not another email.</p>
+      <div class="cta-row">
+        <a class="btn violet lg" href="app.html">Build a record — free</a>
+        <a class="btn lg ghost" href="app.html?sample=1">Look at a sample register</a>
+      </div>
+      <div class="micro">
+        <span><b>Nothing is uploaded</b> — it stays in your browser</span>
+        <span><b>No account</b> to start</span>
+        <span><b>The free plan stays free</b></span>
+      </div>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="mock-h"><span class="ey">Show register</span><span class="sn">17 Dec 2026</span></div>
+      <div class="mock-b">
+        <div class="mrow"><div><div class="nm">Northwind Coffee</div><div class="pj">Spring menu landing page · name and logo</div></div>
+          <div class="rt"><span class="ms ok">Active</span><div class="pj" style="margin-top:3px">to 30 Jun 2027</div></div></div>
+        <div class="mrow"><div><div class="nm">Halden &amp; Co</div><div class="pj">Product page system · sector only</div></div>
+          <div class="rt"><span class="ms warn">Ending</span><div class="pj" style="margin-top:3px">14 days</div></div></div>
+        <div class="mrow"><div><div class="nm">Meridian Bank</div><div class="pj">Onboarding audit · anonymous</div></div>
+          <div class="rt"><span class="ms off">Withdrawn</span><div class="pj" style="margin-top:3px">off by 20 Dec</div></div></div>
+      </div>
+      <div class="mfoot"><span>3 records · 1 needs a look</span><span>showing, not searching</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band alt" id="credit">
+  <div class="wrap">
+    <div class="band-h">
+      <div class="kicker">The credit</div>
+      <h2>Four levels. Pick one and the words follow.</h2>
+      <p>The hard part is not the form, it is deciding what you will say about a client in public — and then saying the same thing under the image, in the case study and when a prospect asks who it was. Choose a level and ShowClear writes all four lines. The workbench copies the same text.</p>
+    </div>
+    <div class="demo">
+      <div class="pane">
+        <div class="pane-h"><span>How you credit them</span><span class="hint">one of four</span></div>
+        <div class="pane-b" id="crList">
+          <label class="cr"><span class="n"><input type="radio" name="cr" value="quote"><span>Name, logo and a quote</span></span><span class="d">Their logo, their name, and words from their team.</span><span class="t">The version that wins the next client. Ask in the same email as the delivery.</span></label>
+          <label class="cr on"><span class="n"><input type="radio" name="cr" value="logoname" checked><span>Name and logo</span></span><span class="d">Named, with their logo. No quote, no numbers.</span><span class="t">What a brand team approves when a quote needs legal sign-off.</span></label>
+          <label class="cr"><span class="n"><input type="radio" name="cr" value="sector"><span>Sector only</span></span><span class="d">What they are, not who they are. No name, no logo.</span><span class="t">The level for work legal will not let you name.</span></label>
+          <label class="cr"><span class="n"><input type="radio" name="cr" value="anon"><span>Anonymous</span></span><span class="d">No name, no logo, not even the industry.</span><span class="t">The weakest credit there is, and still proof the work is yours to show.</span></label>
+          <p class="hint" style="margin:10px 0 0">A fifth thing is not a credit level but a law of the job: a permission to show work is not a permission to name a client's numbers, and a logo in a portfolio is not a logo in a paid ad.</p>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-h"><span>What you write, and what you say</span><span class="hint">changes with the choice</span></div>
+        <div class="pane-b">
+          <div class="clause"><div class="lb">Under the image</div><p id="cCredit"></p></div>
+          <div class="clause"><div class="lb">In the case study</div><p id="cCase"></p></div>
+          <div class="clause"><div class="lb">In a pitch or a proposal</div><p id="cDeck"></p></div>
+          <div class="clause"><div class="lb">When a prospect asks who it was</div><code class="qs" id="cAnswer"></code></div>
+          <div class="demofoot">
+            <button class="btn violet sm" id="btnCopyDemo">Copy these three</button>
+            <a class="btn sm" href="app.html">Open the workbench</a>
+            <span class="tiny muted" id="crName"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">The client page prints the level you chose, in words they can read without a lawyer: what may be shown, where, exactly how they are credited, and the day the permission ends.</p>
+  </div>
+</section>
+
+<section class="band" id="register">
+  <div class="wrap">
+    <div class="band-h">
+      <div class="kicker">The register</div>
+      <h2>A form gets you a signature. This tells you whether it still applies.</h2>
+      <p>Every permission has four ways to be wrong two years later: it ran out, it needs asking again, the client withdrew it, or nobody ever confirmed it and the yes was in a call. The register is one screen for all four, sorted by whichever comes first.</p>
+    </div>
+    <div class="regsplit">
+      <div class="states">
+        <div class="state"><div class="lbl"><span class="ms ok">Active</span>Showing</div><div class="ex">Northwind Coffee · ends 30 Jun 2027</div><div class="nx">Next: ask again in June, before the launch.</div></div>
+        <div class="state"><div class="lbl"><span class="ms warn">Ending</span>45 days</div><div class="ex">Halden &amp; Co · ends 31 Dec 2026</div><div class="nx">Next: renew, or take the page down.</div></div>
+        <div class="state"><div class="lbl"><span class="ms off">Withdrawn</span>The clock is running</div><div class="ex">Meridian Bank · off by 20 Dec</div><div class="nx">Next: pull it out of the two pitches it is still in.</div></div>
+        <div class="state"><div class="lbl"><span class="ms" style="background:#fff;color:#8A92A2;border:1px dashed #CBD2DD">Not confirmed</span>Draft</div><div class="ex">Two records sent, no answer back</div><div class="nx">Next: send the link again, or call.</div></div>
+      </div>
+      <div class="why">
+        <h3>What the register does that a folder does not</h3>
+        <ul>
+          <li><b>Counts the days.</b> A date on its own is a wish. The register says “14 days” and puts it at the top.</li>
+          <li><b>Records the withdrawal.</b> The day the client asks, the takedown clock starts, and the register tells you when it is late.</li>
+          <li><b>Keeps the reason.</b> The next person who asks why a case study is not on the site gets the sentence you wrote at the time.</li>
+          <li><b>Hands over as a spreadsheet.</b> One CSV row per client, with everything a studio needs at the end of a year.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="what">
+  <div class="wrap">
+    <div class="band-h">
+      <div class="kicker">What it does</div>
+      <h2>Three things, and only the third one is unusual.</h2>
+      <p>ShowClear is not a contract, not an e-signature and not a lawyer. It is the record you send when you want to show the work, and the register you open when you cannot remember what you were allowed to do.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>A scope you can defend</h3>
+        <p>Ten things that may be shown, eight places they may appear, four credit levels, a term, a takedown promise and a line about the NDA. Ticked or blank, everything prints.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>A link with no login</h3>
+        <p>One page the client opens on a phone, reads in a minute and confirms with their name. It prints as one A4 sheet they can keep. The page says plainly that it does not notify anyone.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>The register behind it</h3>
+        <p>Active, ending, needs asking again, withdrawn, not confirmed. Sorted by what runs out first, with the takedown deadline counted for you. CSV out when you need it.</p>
+      </div>
+    </div>
+
+    <div class="honest" style="margin-top:24px">
+      <div class="card">
+        <h3>What it does not do</h3>
+        <ul>
+          <li>No e-signature. The client's confirmation is a dated line they send back, not a signed document.</li>
+          <li>No notification. There is no server, so the page cannot tell you they opened it or agreed. It says so on the page.</li>
+          <li>No legal advice. It does not know your contract, your country or your client's legal team.</li>
+          <li>No copyright. A permission to show work is not a transfer of anything.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Why it is built this way</h3>
+        <ul>
+          <li>Client work is confidential. The page makes no request after it loads, and nothing is stored anywhere but your browser.</li>
+          <li>A record should outlive the tool. It travels inside the link, so it opens in ten years with no account and nothing to shut down.</li>
+          <li>The awkward parts stay visible. Statements you did not tick print as blanks, and the app warns you before you send a record with a hole in it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="compare">
+  <div class="wrap">
+    <div class="band-h">
+      <div class="kicker">Where it sits</div>
+      <h2>Free forms already exist. None of them remembers.</h2>
+      <p>A release form and a permission tracker are both on the market, from $0 to about $89, and the free ones are decent. What none of them do is keep the dates in one place where the answer is on screen, and give the client a page that says exactly what they agreed to.</p>
+    </div>
+    <div class="tablewrap">
+      <table class="cmp">
+        <thead><tr><th>What people buy now</th><th>Published price</th><th>What it gives you</th><th>Keeps the dates</th><th>The client can open it</th></tr></thead>
+        <tbody>
+          <tr><td class="nm">FileIt — portfolio and logo use permission</td><td class="p">Template free · $10/month · $10/month for signatures</td><td>A 13-field form and an e-signature</td><td class="no">No</td><td class="no">A signed PDF</td></tr>
+          <tr><td class="nm">AllBack — case-study approvals</td><td class="p">Free for 50 reminders · $15/month</td><td>A form, reminders and a record of the answer</td><td class="no">No expiry, no takedown clock</td><td class="no">A form, not a permission</td></tr>
+          <tr><td class="nm">clientish — case study release form</td><td class="p">$0</td><td>Twelve clauses and the email that asks</td><td class="no">No</td><td class="no">A document</td></tr>
+          <tr><td class="nm">Copper Vault — client offboarding kit</td><td class="p">$12</td><td>Checklists, scripts and a case study form</td><td class="no">No</td><td class="no">A file pack</td></tr>
+          <tr><td class="nm">Contracts Kit — testimonial and portfolio release</td><td class="p">About $3.25 in a bundle</td><td>One page of clauses</td><td class="no">No</td><td class="no">A document</td></tr>
+          <tr><td class="nm">MSP Sheets — client reference permission tracker</td><td class="p">Paid template, price not published</td><td>A spreadsheet with scope and expiry columns</td><td class="yes">Yes, if you keep it up</td><td class="no">Nothing</td></tr>
+          <tr><td class="nm">Vebrino — freelance client system</td><td class="p">$89</td><td>An eight-tab tracker inside a bundle</td><td class="yes">Yes, inside the bundle</td><td class="no">Nothing</td></tr>
+          <tr><td class="nm us">ShowClear</td><td class="p us">$0 · $9 / month · $19 once</td><td>Scope, credit wording, the client page and the register</td><td class="yes us">Yes — status, days left, takedown deadline</td><td class="yes us">Yes, a link with no login</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Prices and descriptions were read from vendor and marketplace pages on 17 December 2026. They change; check before you buy. Where a row says “a document”, the seller describes a file rather than a page you can send a client.</p>
+  </div>
+</section>
+
+<section class="band alt" id="price">
+  <div class="wrap">
+    <div class="band-h" style="margin-left:auto;margin-right:auto;text-align:center">
+      <div class="kicker">Pricing</div>
+      <h2>One record free. Unlimited for $9 a month.</h2>
+      <p>No timer, no crossed-out price, no “only a few left”. The number on this page is the number at checkout, with tax added there before you pay.</p>
+    </div>
+
+    <div class="prices" style="margin:0 auto">
+      <div class="price">
+        <div class="nm">Free</div>
+        <div class="amt">$0</div>
+        <div class="per">no card · no expiry</div>
+        <ul>
+          <li>One record, every field</li>
+          <li>Both halves of the scope and all four credit levels</li>
+          <li>A record link with a small footer</li>
+          <li>Watermarked A4 PDF</li>
+          <li>JSON backup</li>
+        </ul>
+        <a class="btn primary" href="app.html">Start with one client</a>
+      </div>
+
+      <div class="price feat">
+        <div class="nm">Solo</div>
+        <div class="amt">$9 <span>/ month</span></div>
+        <div class="per">unlimited records · cancel any time</div>
+        <ul>
+          <li>Everything in Free, unlimited</li>
+          <li>No footer on the page, no watermark</li>
+          <li>The register as CSV</li>
+          <li>10 saved versions per record</li>
+          <li>7 days to ask for the money back</li>
+        </ul>
+        <button class="btn violet" data-buy="solo">Get Solo — $9/month</button>
+      </div>
+
+      <div class="price">
+        <div class="nm">Lifetime</div>
+        <div class="amt">$19 <span>once</span></div>
+        <div class="per">the same as Solo, paid once</div>
+        <ul>
+          <li>Unlimited records, no renewal</li>
+          <li>No footer, no watermark</li>
+          <li>CSV register and versions</li>
+          <li>7 days to ask for the money back</li>
+        </ul>
+        <button class="btn primary" data-buy="life">Get Lifetime — $19</button>
+      </div>
+    </div>
+
+    <div class="assure">
+      <span id="assureLive" style="display:none"><b>Polar</b> is the merchant of record: cards, tax receipts, refunds. Also sold through <b>Gumroad</b> and <b>Payhip</b>.</span>
+      <span id="assureSetup"><b>Checkout is not connected yet</b> — nothing on this page can charge a card. Payment through Polar, Gumroad or Payhip opens after setup; until then write to <a href="mailto:bridgeco31@gmail.com?subject=ShowClear%20reservation">bridgeco31@gmail.com</a> with the plan you want.</span>
+      <span><b>7 days, no reason asked</b> — reply to the receipt.</span>
+      <span>Prices may change; anyone already paying keeps their price.</span>
+    </div>
+
+    <div class="card" style="background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;margin-top:24px;max-width:960px;margin-left:auto;margin-right:auto">
+      <h3 style="font-size:14.5px;margin-bottom:7px">About the launch code</h3>
+      <p class="small muted" style="margin:0">Solo is $9 a month. The code <b class="mono">EARLYBIRD</b> makes it $6 a month while that coupon is running. The standard price stays on the page next to it, the coupon has a fixed number of redemptions set up at checkout, and there is no timer: if the code stops working, the price simply goes back to $9. Lifetime at $19 is less than three months of Solo on purpose. There is no server to pay for, and a one-off price suits a tool you open when a project ends.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap">
+    <div class="band-h" style="margin:0 auto 26px;text-align:center">
+      <div class="kicker">Questions</div>
+      <h2>Plain answers</h2>
+    </div>
+    <div class="faq">
+      <details open><summary>Where does my data go?</summary><div class="a"><p>Into this browser's local storage, on this machine. There is no account, no upload endpoint and no analytics script. Once the page has loaded it makes no request of its own, which you can check in the network panel.</p><p>To move your records, use <b>Data → Download JSON</b> and import the file on the other machine.</p></div></details>
+      <details><summary>How can a link work with no server?</summary><div class="a"><p>The record is packed into the link itself. When the client opens it, their browser rebuilds the page from the link: no login, no database, nothing stored on our side. A record with the history included makes a long link, so the workbench shows the length and suggests sending the PDF when it gets too long for a chat app.</p></div></details>
+      <details><summary>Does the client need an account?</summary><div class="a"><p>No. They open the link, read the page, and if it is right they put their name and role in and press a button. That prints a dated line they can send back or keep.</p></div></details>
+      <details><summary>Will I know when they confirm?</summary><div class="a"><p>No, and the page says so. There is no server behind the record, so the confirmation stays on their screen until they send the line back to you. Anything that told you automatically would need an account, a server and their email address, and this build deliberately has none of those.</p></div></details>
+      <details><summary>Is this a contract, or an e-signature?</summary><div class="a"><p>Neither, and the client page says it in four plain lines. It is a written record of a permission, with a date, made to be read and kept. If your contract needs a signature, sign the contract; keep this next to it. It is not legal advice, and it does not know what your client's legal team requires.</p></div></details>
+      <details><summary>What if the client says no, or asks for less?</summary><div class="a"><p>Change the record to what they agreed and send them a new link, so the version they have matches the version you hold. If they say no to everything, the record stays a draft and the work stays off your site. A no is information worth keeping.</p></div></details>
+      <details><summary>What happens when a permission runs out?</summary><div class="a"><p>The register marks it ended and stops counting it as active. You either take the work down or ask again and record a fresh date. What the product will not do is quietly keep showing something because nobody noticed the date.</p></div></details>
+      <details><summary>What about an NDA?</summary><div class="a"><p>A record can only ever be smaller than the contract or NDA behind it, never bigger. If your agreement limits what may be shown, that limit wins, and the client page has a block saying so. Turn the NDA switch on for a record and the block appears.</p></div></details>
+      <details><summary>Can I take a link back, or change what the client sees?</summary><div class="a"><p>No. A link is a snapshot: a photograph of the record at the moment you copied it, and it keeps working as that photograph. If the record changes, copy a new link and send it with “here is the updated version”. Treat a sent link as sent.</p></div></details>
+      <details><summary>Is a permission to show work the same as owning it?</summary><div class="a"><p>No. It says where the work may appear and how the client is credited. Copyright, ownership and the right to sell the work are in your contract, not on this page, and the record says so.</p></div></details>
+      <details><summary>Is the free plan a trial?</summary><div class="a"><p>No. It is a permanent, smaller plan: one record, every field, both halves of the scope, all four credit levels, a link with a small footer and a watermarked PDF. You move to Solo when you have a second client or want the register as a spreadsheet.</p></div></details>
+      <details><summary>Does it work offline?</summary><div class="a"><p>Yes. After the first load there is nothing to fetch: useful on a plane, on a client's locked-down laptop, or in a studio with bad wifi. Export a JSON copy before you clear site data.</p></div></details>
+      <details><summary>What if I want my money back?</summary><div class="a"><p>Once a plan is bought, reply to the receipt within 7 days and say so; no reason needed. Polar, Gumroad and Payhip each handle the refund on their side, and card refunds usually appear in 5 to 10 business days. Cancelling Solo is done from the receipt link and keeps working until the end of the paid month.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<footer class="f">
+  <div class="wrap">
+    <div class="in">
+      <div style="max-width:340px">
+        <div class="brand" style="margin-bottom:9px">
+          <img src="assets/corebridge_logo.png" alt="" onerror="this.style.display='none'">
+          <span class="cb">COREBRIDGE /</span><span class="pn">ShowClear</span>
+        </div>
+        <p style="margin:0">A permission record per client, a link they can open, and a register that says what you may still show.</p>
+      </div>
+      <div class="cols">
+        <div><h4>Product</h4><ul>
+          <li><a href="app.html">The workbench</a></li>
+          <li><a href="app.html?sample=1">A sample register</a></li>
+          <li><a href="#price">Pricing</a></li>
+          <li><a href="#faq">Questions</a></li>
+        </ul></div>
+        <div><h4>Other COREBRIDGE tools</h4><ul>
+          <li><a href="https://ktown999.github.io/aireceipt/">AI Receipt</a></li>
+          <li><a href="https://ktown999.github.io/brandkithub/">BrandKit Hub</a></li>
+          <li><a href="https://ktown999.github.io/tendergate/">TenderGate</a></li>
+          <li><a href="https://ktown999.github.io/roundproof/">RoundProof</a></li>
+          <li><a href="https://ktown999.github.io/retainerlens/">RetainerLens</a></li>
+          <li><a href="https://ktown999.github.io/shipnote/">ShipNote</a></li>
+        </ul></div>
+        <div><h4>Contact</h4><ul>
+          <li><a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a></li>
+          <li>Email only — no phone support</li>
+        </ul></div>
+      </div>
+    </div>
+    <div class="legal">
+      <span>Operated by COREBRIDGE · bridgeco31@gmail.com · © <span id="yr">2026</span></span>
+      <span>Vendor prices read 17 December 2026. ShowClear records what you tell it; it is not a contract, not an e-signature and not legal advice.</span>
+    </div>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <div class="dlg-h"><h3 id="dlgTitle"></h3></div>
+  <div class="dlg-b" id="dlgBody"></div>
+  <div class="dlg-f" id="dlgFoot"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="clear.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var CHECKOUT={polar:{solo:'',life:''},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
+
+/* The payment wording follows the state of those six slots. While all of them are
+   empty the page says, in the open, that checkout is not connected; as soon as one
+   URL is pasted the merchant-of-record line is the one that shows. No second edit. */
+function checkoutLive(){
+  for(var p in CHECKOUT){
+    if(!Object.prototype.hasOwnProperty.call(CHECKOUT,p)) continue;
+    for(var k in CHECKOUT[p]){
+      if(Object.prototype.hasOwnProperty.call(CHECKOUT[p],k)&&CHECKOUT[p][k]) return true;
+    }
+  }
+  return false;
+}
+function renderCheckout(){
+  var live=checkoutLive(),L=$('#assureLive'),S=$('#assureSetup');
+  if(L) L.style.display=live?'':'none';
+  if(S) S.style.display=live?'none':'';
+}
+renderCheckout();
+
+/* ---------- the live credit wording ---------- */
+var DEMO_RECORD={client:'Northwind Coffee',contact:'Sam Okafor',role:'Head of Brand',
+  descriptor:'a specialty coffee roaster in Malmö',granted:'2026-12-12',credit:'logoname'};
+var current='logoname';
+function renderWording(){
+  var C=SC.credit(current);
+  $('#cCredit').textContent=C.credit(DEMO_RECORD);
+  $('#cCase').textContent=C.caseLine(DEMO_RECORD);
+  $('#cDeck').textContent=C.deckLine(DEMO_RECORD);
+  $('#cAnswer').textContent=C.answer(DEMO_RECORD);
+  $('#crName').textContent=C.name+' · '+C.short;
+  document.querySelectorAll('.cr').forEach(function(el){
+    el.classList.toggle('on',el.querySelector('input').checked);
+  });
+}
+document.querySelectorAll('.cr input').forEach(function(r){
+  r.addEventListener('change',function(){current=this.value;renderWording();});
+});
+renderWording();
+
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2200);}
+function copyText(text,msg){
+  var done=function(ok){toast(ok?(msg||'Copied'):'Copy was blocked — select the text instead.');};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},function(){legacy();});}
+  else legacy();
+  function legacy(){
+    try{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();done(!!ok);}
+    catch(e){done(false);}
+  }
+}
+$('#btnCopyDemo').addEventListener('click',function(){
+  var C=SC.credit(current);
+  copyText('Under the image\n'+C.credit(DEMO_RECORD)+'\n\nIn the case study\n'+C.caseLine(DEMO_RECORD)+'\n\nIn a pitch\n'+C.deckLine(DEMO_RECORD)+'\n\nWhen they ask\n'+C.answer(DEMO_RECORD),
+    'Three lines copied — credit: '+C.name);
+});
+
+/* ---------- checkout ---------- */
+function openDialog(title,body,actions){
+  $('#dlgTitle').textContent=title;$('#dlgBody').innerHTML=body;
+  var f=$('#dlgFoot');f.innerHTML='';
+  (actions||[{label:'Close',cls:'primary',fn:closeDialog}]).forEach(function(a){
+    var b=document.createElement('button');b.className='btn '+(a.cls||'');b.textContent=a.label;
+    b.addEventListener('click',a.fn);f.appendChild(b);
+  });
+  if(!$('#dlg').open) $('#dlg').showModal();
+}
+function closeDialog(){if($('#dlg').open)$('#dlg').close();}
+$('#dlg').addEventListener('click',function(e){if(e.target===$('#dlg'))closeDialog();});
+function priceList(){
+  return '<ul><li><b>Solo — $9 a month.</b> Unlimited records, the register as CSV, 10 saved versions per record, no footer and a clean PDF. $6 a month with the code EARLYBIRD while the coupon runs.</li>'+
+    '<li><b>Lifetime — $19 once.</b> The same, paid once.</li>'+
+    '<li><b>Free — $0.</b> One record, a small footer on the page, a watermarked PDF.</li>'+
+    '<li>7 days to ask for the money back, no reason needed. '+(checkoutLive()
+      ?'Polar is the merchant of record.'
+      :'No checkout is connected in this build yet, so nothing here charges anything.')+'</li></ul>';
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-buy]'); if(!b) return;
+  var kind=b.dataset.buy;
+  var dlg={
+    solo:['Solo — $9 a month','<p><b>Unlimited records, the CSV register, a clean PDF and no footer on the page.</b> Cancel any time from the receipt; it runs to the end of the paid month.</p>'],
+    life:['Lifetime — $19 once','<p><b>The same as Solo, paid once.</b> Unlimited records, clean PDF, no footer, versions and CSV. No renewal.</p>']
+  }[kind];
+  openDialog(dlg[0],dlg[1]+priceList(),
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Polar',cls:'violet',fn:function(){go('polar',kind);}},
+     {label:'Gumroad',cls:'primary',fn:function(){go('gumroad',kind);}},
+     {label:'Payhip',cls:'primary',fn:function(){go('payhip',kind);}}]);
+});
+function go(provider,kind){
+  var url=(CHECKOUT[provider]||{})[kind];
+  if(url){window.open(url,'_blank','noopener');return;}
+  openDialog('Checkout is not open yet',
+    '<p>The '+SC.esc(provider)+' checkout is not connected yet. Nothing is charged here.</p>'+
+    '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want. You will get a payment link and a licence key.</p>',
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Write to reserve',cls:'violet',fn:function(){location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('ShowClear — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nName: ');}}]);
+}
+$('#yr').textContent=new Date().getFullYear();
+window.SCLand={wording:function(k){current=k;renderWording();return SC.credit(k);},version:'1.0',
+  checkout:CHECKOUT,checkoutLive:checkoutLive,renderCheckout:renderCheckout};
+})();
+</script>
+</body>
+</html>

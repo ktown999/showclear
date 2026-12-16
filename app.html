@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShowClear — workbench</title>
+<meta name="description" content="The ShowClear workbench: a permission record per client, a link they open with no account, an A4 sheet, and a register that says what you may still show. Everything is stored in your browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12161F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312161F'/%3E%3Cpath d='M9 21V11l7-3 7 3v10l-7 3z' fill='%238FB3E8'/%3E%3Cpath d='M12 14h8M12 17h5' stroke='%2312161F' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-style:normal;font-display:swap;src:url("assets/inter-400.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-style:normal;font-display:swap;src:url("assets/inter-600.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-style:normal;font-display:swap;src:url("assets/inter-700.woff2") format("woff2")}
+:root{
+  --ink:#12161F;--ink-2:#2B3140;--muted:#5A6375;--muted-2:#6F798B;
+  --bg:#F3F5F8;--card:#fff;--line:#DDE2EA;--line-2:#EBEEF4;
+  --accent:#2A4E8C;--accent-2:#1F3C6E;--accent-soft:#E6ECF7;
+  --ok:#1B5E43;--ok-soft:#E4F0E9;--warn:#8A5510;--warn-soft:#FBF2DA;--bad:#9C3A22;--bad-soft:#FBEBE4;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sh:0 1px 2px rgba(18,22,31,.04),0 8px 22px rgba(18,22,31,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em;line-height:1.15}
+p{margin:0 0 12px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1220px;margin:0 auto;padding:0 22px}
+.mono{font-family:var(--mono)}
+.small{font-size:12.5px}
+.tiny{font-size:11px}
+.muted{color:var(--muted)}
+.hide{display:none!important}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:650;cursor:pointer;transition:.12s;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#C4CCD9;background:#FCFDFF}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#232937}
+.btn.violet{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.violet:hover{background:var(--accent-2)}
+.btn.sm{padding:5px 9px;font-size:11.5px;border-radius:7px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.danger{color:var(--bad);border-color:#EED9D1}
+
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header.top .bar{display:flex;align-items:center;gap:16px;height:56px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.brand img{width:24px;height:auto;display:block;border-radius:4px}
+.brand .cb{font-size:10px;letter-spacing:.15em;color:var(--muted-2);font-weight:600}
+.brand .pn{font-size:15px;letter-spacing:-.02em}
+.topright{display:flex;align-items:center;gap:8px;margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.chip.plan{background:var(--accent-soft);border-color:#C6D3EA;color:var(--accent)}
+.chip.plan.free{background:#EEF1F5;border-color:var(--line);color:var(--muted)}
+.chip.count{font-weight:600;color:var(--muted)}
+nav.tabs{display:flex;gap:2px;border-top:1px solid var(--line-2);overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:10px 13px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.active{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs .n{display:inline-block;margin-left:5px;font-size:10px;background:#EEF1F5;border-radius:999px;padding:1px 6px;color:var(--muted-2);font-weight:700}
+
+main{padding:24px 0 60px;min-height:60vh}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{font-size:26px}
+.ph .sub{font-size:13px;color:var(--muted);margin-top:5px;max-width:620px}
+.phr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;text-align:left;cursor:pointer;box-shadow:var(--sh);transition:.12s;font:inherit}
+.stat:hover{border-color:#C4CCD9}
+.stat.on{border-color:var(--accent);background:var(--accent-soft)}
+.stat .k{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.stat .v{display:block;font-size:23px;letter-spacing:-.03em;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat.warn .v{color:var(--warn)}
+.stat.bad .v{color:var(--bad)}
+
+.searchbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.searchbar input{flex:1;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13.5px;background:#fff;outline:none}
+.searchbar input:focus{border-color:#8FA8CC;box-shadow:0 0 0 3px rgba(42,78,140,.1)}
+.searchbar select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px;background:#fff;outline:none}
+
+.tablewrap{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh);overflow:hidden}
+table.reg{width:100%;border-collapse:collapse}
+table.reg th{text-align:left;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);padding:9px 12px;border-bottom:1px solid var(--line);font-weight:800;background:#FAFBFD}
+table.reg td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top;font-size:12.5px}
+table.reg tr:last-child td{border-bottom:0}
+table.reg tbody tr{cursor:pointer}
+table.reg tbody tr:hover{background:#FAFBFF}
+table.reg .who b{display:block;font-size:13.5px;letter-spacing:-.01em}
+table.reg .who span{color:var(--muted);font-size:11.5px}
+table.reg .end{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+table.reg .nx{font-size:11.5px;color:var(--ink-2);max-width:230px}
+table.reg .nx.warn{color:var(--warn)}
+table.reg .nx.bad{color:var(--bad)}
+
+.stag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 8px;border:1px solid transparent;white-space:nowrap}
+.stag.ok{background:var(--ok-soft);color:var(--ok);border-color:#CBE0D6}
+.stag.warn{background:var(--warn-soft);color:var(--warn);border-color:#EBDCAE}
+.stag.bad{background:var(--bad-soft);color:var(--bad);border-color:#F0CDBC}
+.stag.off{background:#EEF1F5;color:var(--muted);border-color:var(--line)}
+.stag.draft{background:#fff;color:var(--muted-2);border-color:#CBD2DD;border-style:dashed}
+
+.empty{background:#fff;border:1px dashed var(--line);border-radius:13px;padding:34px 24px;text-align:center}
+.empty h3{font-size:16px;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--muted);max-width:520px;margin:0 auto 14px}
+.empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.back{border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:650;cursor:pointer;padding:0}
+.back:hover{color:var(--ink)}
+.rhead h1{font-size:24px;margin-right:auto}
+select.sel{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:12.5px;max-width:240px}
+
+.perm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:16px;align-items:start}
+.ksec{background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:14px;box-shadow:var(--sh);overflow:hidden}
+.ksec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.ksec-h h2{font-size:14px;letter-spacing:-.01em}
+.ksec-h .hint{font-size:11px;color:var(--muted-2);font-weight:400;margin-right:auto}
+.ksec-h .acts{display:flex;gap:6px;flex-wrap:wrap}
+.ksec-b{padding:14px 16px}
+.ksec-b.flush{padding:0}
+
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;outline:none;width:100%}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#8FA8CC;box-shadow:0 0 0 3px rgba(42,78,140,.1)}
+.field textarea{resize:vertical;line-height:1.5}
+.field.wide{grid-column:1/-1}
+.field .fh{font-size:10.5px;color:var(--muted-2);margin-top:1px}
+
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;cursor:pointer}
+.chk input{margin:2px 0 0;flex:0 0 auto}
+.chk .t{display:block;font-weight:600;color:var(--ink)}
+.chk .d{display:block;font-size:10.5px;color:var(--muted-2)}
+
+.credits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cred{border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.12s;background:#fff;display:block}
+.cred:hover{border-color:#C4CCD9}
+.cred.on{border-color:var(--accent);background:var(--accent-soft)}
+.cred input{margin:0 0 0 0}
+.cred .n{font-weight:700;font-size:13px;display:flex;gap:7px;align-items:center}
+.cred .d{font-size:11px;color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+.cred .tr{font-size:10.5px;color:var(--muted-2);display:block;margin-top:5px;line-height:1.35}
+
+.prev{border:1px solid var(--line);border-radius:10px;background:#F7F9FC;overflow:hidden;margin-top:12px}
+.prev .row{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--line-2)}
+.prev .row:last-child{border-bottom:0}
+.prev .lab{width:132px;flex:0 0 132px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);font-weight:800;padding-top:2px}
+.prev .tx{flex:1;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.prev .cp{border:0;background:none;color:var(--accent);font-size:11px;font-weight:700;cursor:pointer;padding:0;white-space:nowrap}
+
+.ktable{width:100%;border-collapse:collapse}
+.ktable th{text-align:left;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);padding:8px;border-bottom:1px solid var(--line);font-weight:800;background:#FAFBFD}
+.ktable td{padding:6px 8px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.ktable tr:last-child td{border-bottom:0}
+.ktable input[type=text],.ktable input[type=date],.ktable input[type=number],.ktable select{border:1px solid transparent;background:transparent;border-radius:6px;padding:5px 7px;font-size:12.5px;width:100%;outline:none}
+.ktable input:hover,.ktable select:hover{border-color:var(--line)}
+.ktable input:focus,.ktable select:focus{border-color:#8FA8CC;background:#fff}
+.ktable .r{text-align:right;white-space:nowrap}
+.ktable .num{font-family:var(--mono);font-size:11.5px;text-align:center}
+
+.sumbox{background:#F7F9FC;border:1px solid var(--line);border-radius:12px;padding:14px 15px;position:sticky;top:120px}
+.sumtagline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sumnum{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-top:8px;line-height:1.2}
+.sumnext{font-size:12px;color:var(--ink-2);margin-top:4px;line-height:1.4}
+.sumscope{font-size:11px;color:var(--muted-2);margin-top:8px;line-height:1.4}
+.sumacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.warnbox{border:1px solid #EBDCAE;background:var(--warn-soft);border-radius:11px;padding:12px 14px;font-size:12px;color:#6B4F08;margin-top:12px}
+.warnbox.ok{border-color:#CBE0D6;background:var(--ok-soft);color:var(--ok)}
+.warnbox h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;font-weight:800}
+.warnbox ul{margin:0;padding-left:16px;line-height:1.45}
+.warnbox li{margin-bottom:4px}
+.warnbox p{margin:0}
+
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:10px;padding:10px 13px;font-size:12.5px;margin-bottom:14px}
+.banner.free{background:var(--accent-soft);border:1px solid #C6D3EA;color:var(--accent)}
+.banner.ok{background:var(--ok-soft);border:1px solid #CBE0D6;color:#14523F}
+
+.sharegrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh);overflow:hidden}
+.panel-h{padding:11px 14px;border-bottom:1px solid var(--line-2);font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:10px;background:#FAFBFD}
+.panel-h .hint{font-weight:400;color:var(--muted-2)}
+.panel-b{padding:14px}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:13px}
+.opt input{margin:3px 0 0}
+.opt .t{font-weight:600;display:block}
+.opt .d{font-size:11px;color:var(--muted-2);display:block;line-height:1.4}
+.linkbox{display:flex;gap:6px;margin-top:6px}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:11px;background:#FAFBFD;outline:none}
+.linkmeta{font-size:10.5px;color:var(--muted-2);margin-top:6px}
+.prevwrap{background:#E8EBF1;border:1px solid var(--line);border-radius:13px;padding:10px;box-shadow:var(--sh)}
+.prevhd{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--muted);padding:0 2px 8px}
+.prevhd span{font-weight:400;color:var(--muted-2)}
+iframe{width:100%;height:800px;border:0;background:#fff;border-radius:9px;display:block}
+.prevnote{font-size:10.5px;color:var(--muted-2);padding:7px 2px 0}
+
+.planbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pl{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column}
+.pl.now{border-color:#9FB4D8;box-shadow:0 10px 26px rgba(42,78,140,.12)}
+.pl .nm{font-size:12.5px;font-weight:700;color:var(--muted)}
+.pl .amt{font-size:25px;font-weight:700;letter-spacing:-.03em;margin:5px 0 1px}
+.pl .amt span{font-size:12px;font-weight:600;color:var(--muted)}
+.pl .per{font-size:11px;color:var(--muted-2);min-height:16px}
+.pl ul{list-style:none;margin:10px 0 13px;padding:0;display:flex;flex-direction:column;gap:5px;font-size:11.8px}
+.pl li{display:flex;gap:6px;line-height:1.35}
+.pl li:before{content:"✓";color:var(--accent);font-weight:800}
+.pl li.off{color:var(--muted-2)}
+.pl li.off:before{content:"–";color:var(--muted-2)}
+.pl .btn{margin-top:auto;width:100%}
+.limtable{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+.limtable th,.limtable td{padding:8px 11px;border-bottom:1px solid var(--line-2);text-align:left}
+.limtable th{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);background:#FAFBFD}
+.limtable td:first-child{font-weight:600}
+
+.datagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--sh)}
+.dcard h3{font-size:13.5px;margin-bottom:5px}
+.dcard p{font-size:12px;color:var(--muted);margin-bottom:11px}
+.dcard .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.archlist .it{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:12.5px}
+.archlist .it:last-child{border-bottom:0}
+.archlist .nm{font-weight:650;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archlist .dt{font-size:10.5px;color:var(--muted-2)}
+
+.iconbtn{border:0;background:none;padding:4px 6px;border-radius:6px;font-size:11px;color:var(--muted);cursor:pointer;font-weight:600}
+.iconbtn:hover{background:#EEF1F5;color:var(--ink)}
+.iconbtn.del:hover{background:var(--bad-soft);color:var(--bad)}
+
+dialog{border:0;border-radius:14px;padding:0;max-width:540px;width:calc(100% - 28px);box-shadow:0 28px 70px rgba(18,22,31,.3)}
+dialog::backdrop{background:rgba(18,22,31,.42)}
+.dlg-h{padding:18px 20px 0}
+.dlg-h h3{font-size:17px}
+.dlg-b{padding:12px 20px 6px;font-size:13px;color:var(--ink-2);max-height:64vh;overflow:auto}
+.dlg-b ul{padding-left:17px;margin:8px 0}
+.dlg-b li{margin-bottom:5px}
+.dlg-b input[type=text],.dlg-b textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:13px;outline:none;font-family:var(--mono)}
+.dlg-b textarea{resize:vertical;line-height:1.5}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:8px 20px 18px;flex-wrap:wrap}
+.hint{font-size:11px;color:var(--muted-2)}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 15px;border-radius:9px;font-size:12.5px;opacity:0;pointer-events:none;transition:.18s;z-index:80;max-width:92vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer.f{border-top:1px solid var(--line);padding:20px 0 30px;font-size:11px;color:var(--muted-2)}
+footer.f .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+@media (max-width:1080px){
+  .sharegrid,.datagrid,.perm{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .fields{grid-template-columns:1fr}
+  .sumbox{position:static}
+  iframe{height:660px}
+}
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  .topright .chip.count{display:none}
+  .brand .cb{display:none}
+  .brand .pn{white-space:nowrap;font-size:14px}
+  .brand img{width:20px}
+  .planbox{grid-template-columns:1fr}
+  .checks,.credits{grid-template-columns:1fr}
+  table.reg thead{display:none}
+  table.reg tr{display:block;border-bottom:1px solid var(--line-2);padding:8px 0}
+  table.reg td{display:block;border:0;padding:2px 12px;width:auto!important;max-width:none!important}
+  table.reg td:before{content:attr(data-l);display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-bottom:1px}
+  table.reg td.nolabel:before{display:none}
+  table.reg td.nolabel{padding-top:6px}
+  iframe{height:560px}
+  .prev .lab{width:96px;flex:0 0 96px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <img src="assets/corebridge_logo.png" alt="COREBRIDGE" onerror="this.style.display='none'">
+      <span class="cb">COREBRIDGE /</span><span class="pn">ShowClear</span>
+    </a>
+    <div class="topright">
+      <span class="chip count" id="countChip">0 records</span>
+      <span class="chip plan free" id="planChip">Free</span>
+    </div>
+  </div>
+  <nav class="tabs wrap">
+    <button data-view="register">Register <span class="n" id="nReg">0</span></button>
+    <button data-view="permission">Permission</button>
+    <button data-view="share">Share</button>
+    <button data-view="data">Data</button>
+    <button data-view="plan">Plan</button>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- REGISTER -->
+    <section id="view-register">
+      <div class="ph">
+        <div>
+          <h1>Show register</h1>
+          <div class="sub" id="regSub">Every client, what they let you show, and what runs out next.</div>
+        </div>
+        <div class="phr">
+          <button class="btn" id="btnSample">Load a sample register</button>
+          <button class="btn primary" id="btnNew">New record</button>
+        </div>
+      </div>
+      <div class="stats" id="regStats"></div>
+      <div class="searchbar">
+        <input id="regSearch" type="search" placeholder="Search a client, a project, a channel" autocomplete="off">
+        <select id="regFilter" aria-label="Filter by status">
+          <option value="all">Everything</option>
+          <option value="attention">Needs attention</option>
+          <option value="active">Active</option>
+          <option value="withdrawn">Withdrawn</option>
+          <option value="draft">Not confirmed</option>
+        </select>
+      </div>
+      <div id="regBody"></div>
+    </section>
+
+    <!-- PERMISSION -->
+    <section id="view-permission" class="hide">
+      <div id="permEmpty"></div>
+      <div id="permBody" class="hide">
+        <div class="rhead">
+          <button class="back" data-view="register">← Register</button>
+          <h1 id="permName">Record</h1>
+          <select class="sel" id="recSwitch" aria-label="Switch record"></select>
+          <button class="btn" data-view="share">The link →</button>
+        </div>
+
+        <div class="perm">
+          <div>
+            <div class="ksec">
+              <div class="ksec-h"><h2>Who and what</h2><span class="hint">The first lines your client reads</span></div>
+              <div class="ksec-b">
+                <div class="fields">
+                  <div class="field"><label for="fClient">Client</label><input id="fClient" data-f="client" type="text" placeholder="Northwind Coffee"></div>
+                  <div class="field"><label for="fProject">Project</label><input id="fProject" data-f="project" type="text" placeholder="Spring menu landing page"></div>
+                  <div class="field"><label for="fContact">Person who agrees</label><input id="fContact" data-f="contact" type="text" placeholder="Sam Okafor"><span class="fh">A name is worth more than “the client” in two years.</span></div>
+                  <div class="field"><label for="fRole">Their role</label><input id="fRole" data-f="role" type="text" placeholder="Head of Brand"></div>
+                  <div class="field wide"><label for="fDeliverable">What you delivered</label><input id="fDeliverable" data-f="deliverable" type="text" placeholder="One landing page: copy, layout and the built page"></div>
+                  <div class="field wide"><label for="fBy">Prepared by</label><input id="fBy" data-f="by" type="text" placeholder="Your name or studio"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ksec">
+              <div class="ksec-h"><h2>What we would show</h2><span class="hint">Tick what may be shown. Everything is printed on the client page, ticked or blank.</span></div>
+              <div class="ksec-b">
+                <div class="checks" id="assetList"></div>
+                <div class="fields" style="margin-top:12px">
+                  <div class="field wide"><label for="fOther">Anything else, in your own words</label><input id="fOther" data-f="other" type="text" placeholder="A short clip of the checkout at work"><span class="fh">Printed only when “Something else” is ticked.</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ksec">
+              <div class="ksec-h"><h2>Where it would appear</h2><span class="hint">A yes to a portfolio page is not a yes to a paid ad</span></div>
+              <div class="ksec-b"><div class="checks" id="channelList"></div></div>
+            </div>
+
+            <div class="ksec">
+              <div class="ksec-h"><h2>How you are credited</h2><span class="hint">One level, said the same way in four places</span></div>
+              <div class="ksec-b">
+                <div class="credits" id="creditList"></div>
+                <div class="fields" style="margin-top:12px">
+                  <div class="field wide"><label for="fDesc">The words for “Sector only”</label><input id="fDesc" data-f="descriptor" type="text" placeholder="a specialty coffee roaster in Malmö"><span class="fh">Used when the credit level is sector-only, and nowhere else.</span></div>
+                </div>
+                <div class="prev" id="creditPreview"></div>
+              </div>
+            </div>
+
+            <div class="ksec">
+              <div class="ksec-h"><h2>How long, and how it ends</h2><span class="hint">A date is the difference between a permission and a habit</span></div>
+              <div class="ksec-b">
+                <div class="fields">
+                  <div class="field"><label for="fGranted">Agreed on</label><input id="fGranted" data-f="granted" type="date"><span class="fh">The day they said yes. Empty means “not confirmed”.</span></div>
+                  <div class="field"><label for="fTerm">Term</label><select id="fTerm" data-f="termkind">
+                    <option value="open">No end date, checked every year</option>
+                    <option value="date">Until a date</option>
+                    <option value="years">For a number of years</option>
+                  </select></div>
+                  <div class="field" id="wUntil"><label for="fUntil">Ends on</label><input id="fUntil" data-f="termuntil" type="date"></div>
+                  <div class="field" id="wYears"><label for="fYears">Years</label><input id="fYears" data-f="termyears" type="number" min="1" max="10" step="1"></div>
+                  <div class="field"><label for="fTakedown">Off within, after they ask</label><input id="fTakedown" data-f="takedown" type="number" min="1" max="90" step="1"><span class="fh">Days. Ten is a promise most clients believe.</span></div>
+                  <div class="field"><label for="fReconfirm">Yearly check</label><select id="fReconfirm" data-f="reconfirm">
+                    <option value="1">Ask again every 12 months</option>
+                    <option value="0">Do not ask again, the term decides</option>
+                  </select></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ksec">
+              <div class="ksec-h"><h2>Before anything goes live</h2><span class="hint">The page they see, before the world sees it</span></div>
+              <div class="ksec-b">
+                <div class="fields">
+                  <div class="field"><label for="fReview">Pre-publish review</label><select id="fReview" data-f="reviewon">
+                    <option value="1">On — they see the page first</option>
+                    <option value="0">Off — the record itself is the review</option>
+                  </select></div>
+                  <div class="field"><label for="fReviewDays">Days held for an answer</label><input id="fReviewDays" data-f="reviewdays" type="number" min="1" max="30" step="1"></div>
+                  <div class="field wide"><label for="fSilence">If nothing comes back</label><select id="fSilence" data-f="silence">
+                    <option value="hold">We wait. Silence is not a yes.</option>
+                    <option value="publish">We publish what is on the page, after the window</option>
+                  </select></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ksec">
+              <div class="ksec-h"><h2>The contract behind it</h2><span class="hint">Fixed lines, always printed</span></div>
+              <div class="ksec-b">
+                <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="fNda" data-f="nda"><span><span class="t">This client is under an NDA or a contract that covers what may be shown</span><span class="d">Adds a block to the client page saying the stricter document wins. Your contract always wins either way; this makes it visible.</span></span></label>
+                <p class="hint" style="margin:0">The record never widens a permission your contract took away, and it never becomes a contract itself. It is a record, not legal advice: if an agreement is worth real money, have a lawyer read it.</p>
+              </div>
+            </div>
+
+            <div class="ksec">
+              <div class="ksec-h"><h2>Notes</h2><span class="hint">One for the client, one for you</span></div>
+              <div class="ksec-b">
+                <div class="fields">
+                  <div class="field wide"><textarea id="fNote" data-f="note" rows="3" placeholder="What the client should know that the page does not show."></textarea></div>
+                  <div class="field wide"><label for="fInternal">Internal note, never sent</label><textarea id="fInternal" data-f="internal" rows="2" placeholder="What they said on the call. What to ask again next year."></textarea></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ksec">
+              <div class="ksec-h"><h2>What happened</h2><span class="hint">Dated lines, kept as the work goes out</span>
+                <div class="acts"><button class="btn sm primary" id="btnAddLog">Add a line</button></div>
+              </div>
+              <div class="ksec-b flush"><div style="overflow-x:auto"><table class="ktable" id="logTable"></table></div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sumbox">
+              <div class="sumtagline"><span class="stag ok" id="sumTag">Active</span><span class="tiny muted" id="sumCredit">—</span></div>
+              <div class="sumnum" id="sumNext">—</div>
+              <div class="sumscope" id="sumScope"></div>
+              <div class="sumacts">
+                <button class="btn sm violet" id="btnConfirm">Record their yes</button>
+                <button class="btn sm danger" id="btnWithdraw">Withdraw</button>
+              </div>
+            </div>
+            <div class="warnbox" id="warnBox"></div>
+            <div class="ksec" style="margin-top:12px">
+              <div class="ksec-h"><h2>Dates on this record</h2></div>
+              <div class="ksec-b">
+                <div class="tiny muted" style="line-height:1.6" id="dateFacts"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHARE -->
+    <section id="view-share" class="hide">
+      <div class="ph">
+        <div><h1>The link</h1><div class="sub">One link per record. No account for the client, no download, prints as one A4 page.</div></div>
+        <div class="phr"><a class="btn" href="index.html">Back to the site</a></div>
+      </div>
+      <div id="shareEmpty"></div>
+      <div id="shareBody" class="hide">
+        <div id="shareBanner"></div>
+        <div class="sharegrid">
+          <div>
+            <div class="panel">
+              <div class="panel-h"><span>What travels in the link</span><span class="hint">the record itself</span></div>
+              <div class="panel-b">
+                <label class="opt"><input type="checkbox" id="incLog"><span><span class="t">Include the history</span><span class="d">Dated lines make the record checkable, and make the link longer.</span></span></label>
+                <label class="opt"><input type="checkbox" id="incNote"><span><span class="t">Include your note to the client</span><span class="d">Off leaves the record to the scope, the credit and the statements.</span></span></label>
+                <p class="hint" style="margin:8px 0 0">The scope, the channels, the credit, the term and the statements are always included. They are the record.</p>
+              </div>
+            </div>
+            <div class="panel" style="margin-top:14px">
+              <div class="panel-h"><span>The link</span><span class="hint">a snapshot, not a live page</span></div>
+              <div class="panel-b">
+                <div class="linkbox"><input id="shareLink" type="text" readonly value=""><button class="btn primary" id="btnCopyLink">Copy</button></div>
+                <div class="linkmeta" id="linkMeta">Building the link…</div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">
+                  <button class="btn" id="btnOpen">Open the record</button>
+                  <button class="btn" id="btnPrint">Print or save as PDF</button>
+                </div>
+                <p class="hint" style="margin-top:12px">The record travels inside the link, so it opens with no server and no login, and the page says plainly that nothing reaches you until the client sends the line back. The printed sheet is one A4 page and carries the permission; the dated history stays in the link. If the record changes, copy a new link.</p>
+              </div>
+            </div>
+            <div class="warnbox" id="warnBox2" style="margin-top:14px"></div>
+          </div>
+          <div class="prevwrap">
+            <div class="prevhd"><span>Preview</span><span>exactly what the client opens</span></div>
+            <iframe id="shareFrame" title="Record preview" src="about:blank"></iframe>
+            <div class="prevnote">Printing from this page gives the same A4 sheet the client can save. The confirmation line at the bottom is filled in by them, on their screen.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATA -->
+    <section id="view-data" class="hide">
+      <div class="ph">
+        <div><h1>Data</h1><div class="sub">Your records live in this browser. These buttons move them in and out.</div></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Your details</h2><span class="hint">the default name on a new record</span></div>
+        <div class="ksec-b"><div class="fields"><div class="field wide"><label for="fStudio">Your name or studio</label><input id="fStudio" type="text" placeholder="Rosa Lindqvist — design and build, Malmö"></div></div></div>
+      </div>
+      <div class="datagrid">
+        <div class="dcard">
+          <h3>Backup</h3>
+          <p>A JSON file with every record, channel, statement and date. Keep it somewhere you trust; it opens in any browser you load this page in.</p>
+          <div class="row"><button class="btn primary" id="btnExportJson">Download JSON</button><button class="btn" id="btnImportJson">Import JSON</button><input id="jsonFile" type="file" accept=".json,application/json" class="hide"></div>
+        </div>
+        <div class="dcard">
+          <h3>The register as a spreadsheet</h3>
+          <p>One row per client: status, credit level, places, start, end, days left, the confirmation date and the takedown deadline.</p>
+          <div class="row"><button class="btn" id="btnExportCsv">Download CSV</button></div>
+        </div>
+        <div class="dcard">
+          <h3>Saved versions</h3>
+          <p>Save a copy before a big change. Free keeps none; Solo and Lifetime keep 10 per record and let you put one back.</p>
+          <div class="row"><button class="btn" id="btnSaveVersion">Save a version</button><span class="hint" id="verCount"></span></div>
+        </div>
+        <div class="dcard">
+          <h3>This browser</h3>
+          <p id="storeNote">—</p>
+          <div class="row"><button class="btn danger" id="btnReset">Delete everything in this browser</button></div>
+        </div>
+      </div>
+      <div class="ksec" style="margin-top:14px">
+        <div class="ksec-h"><h2>Versions saved</h2><span class="hint" id="archHint"></span></div>
+        <div class="ksec-b archlist" id="archList"></div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section id="view-plan" class="hide">
+      <div class="ph">
+        <div><h1>Plan</h1><div class="sub" id="planSub">Free: one record, a watermarked PDF.</div></div>
+        <div class="phr"><span class="chip plan free" id="planChip2">Free</span></div>
+      </div>
+      <p class="small muted" id="checkoutNotice" style="margin:0 0 14px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#fff"></p>
+      <div class="planbox">
+        <div class="pl"><div class="nm">Free</div><div class="amt">$0</div><div class="per">no card, no expiry</div>
+          <ul><li>One record</li><li>Every field, both tabs of the scope</li><li>A record link with a small footer</li><li>Watermarked A4 PDF</li><li>JSON backup</li></ul></div>
+        <div class="pl now"><div class="nm">Solo</div><div class="amt">$9 <span>/ month</span></div><div class="per">unlimited records · cancel any time</div>
+          <ul><li>Everything in Free, unlimited</li><li>No footer, no watermark</li><li>The register as CSV</li><li>Saved versions, 10 per record</li><li>7-day money-back guarantee</li></ul>
+          <button class="btn violet" data-buy="solo">Get Solo — $9/month</button></div>
+        <div class="pl"><div class="nm">Lifetime</div><div class="amt">$19 <span>once</span></div><div class="per">the same as Solo, paid once</div>
+          <ul><li>Unlimited records, no renewal</li><li>No footer, no watermark</li><li>CSV register and versions</li><li>7-day money-back guarantee</li></ul>
+          <button class="btn primary" data-buy="life">Get Lifetime — $19</button></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>What the plans actually change</h2><span class="hint">no usage metering, no per-seat maths</span></div>
+        <div class="ksec-b flush"><table class="limtable" id="limTable"></table></div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Licence</h2><span class="hint">a key from your receipt turns a paid plan on in this browser</span></div>
+        <div class="ksec-b">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn primary" id="btnLicense">Enter a licence key</button>
+            <button class="btn" id="btnCheckout">Where to buy</button>
+          </div>
+          <p class="small muted" style="margin:0 0 6px" id="licState">No licence in this browser.</p>
+          <p class="hint" id="licHint">A key from a receipt is checked here. If a key stops working, write to the address at the bottom and you will get an answer.</p>
+        </div>
+      </div>
+      <div class="ksec">
+        <div class="ksec-h"><h2>Prices, plainly</h2></div>
+        <div class="ksec-b">
+          <p class="small">Solo is $9 a month, or $6 a month with the launch code <b class="mono">EARLYBIRD</b> while that coupon is running. The standard price is on the page next to it; the code is a discount, not a countdown. Lifetime is $19 once, which is less than three months of Solo, because this build costs us nothing to run and a one-off price suits a tool you open when a project ends.</p>
+          <p class="small muted" style="margin:0" id="priceNote">Prices are in US dollars. If a price changes later, anyone already paying keeps the price they signed up at.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="f">
+  <div class="wrap in">
+    <span>Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a> · email only, no phone support</span>
+    <span>Your records stay in this browser unless you export them or send a link.</span>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <div class="dlg-h"><h3 id="dlgTitle"></h3></div>
+  <div class="dlg-b" id="dlgBody"></div>
+  <div class="dlg-f" id="dlgFoot"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="clear.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var STORE='sc_state_v1';
+var DEMO=null;
+var PLANS={
+  free:{records:1,csv:false,archive:0,branding:true,label:'Free'},
+  solo:{records:999,csv:true,archive:10,branding:false,label:'Solo'},
+  life:{records:999,csv:true,archive:10,branding:false,label:'Lifetime'}
+};
+var ASSET_KEYS=SC.assetKeys(), CHANNEL_KEYS=SC.channelKeys();
+
+/* ---------------- state ---------------- */
+function blankObj(keys){var o={};keys.forEach(function(k){o[k]=false;});return o;}
+function blankRecord(){
+  return {id:'r'+SC.uid(),client:'',contact:'',role:'',project:'',deliverable:'',by:'',
+    assets:blankObj(ASSET_KEYS),other:'',channels:blankObj(CHANNEL_KEYS),
+    credit:'logoname',descriptor:'',
+    term:{kind:'open',until:'',years:'2'},reconfirm:true,
+    review:{on:true,days:'5',silence:'hold'},takedown:'10',nda:true,
+    granted:'',reconfirmed:'',withdrawnAt:'',withdrawReason:'',stats:'111111',
+    note:'',internal:'',log:[],updated:new Date().toISOString()};
+}
+function blankState(){
+  return {v:1,license:null,settings:{studio:''},records:[],sel:'',archive:[],
+    ui:{view:'register',q:'',filter:'all',incLog:false,incNote:true}};
+}
+var state=blankState();
+
+function normRecord(p){
+  p=p||{};
+  var o=blankRecord();
+  o.id=p.id||o.id;
+  ['client','contact','role','project','deliverable','by','other','credit','descriptor',
+   'takedown','granted','reconfirmed','withdrawnAt','withdrawReason','stats','note','internal'].forEach(function(k){
+    o[k]=String(p[k]==null?o[k]:p[k]);
+  });
+  if(!o.credit) o.credit='logoname';
+  if(!/^[01]{6}$/.test(o.stats)) o.stats='111111';
+  o.assets=blankObj(ASSET_KEYS);
+  Object.keys(p.assets||{}).forEach(function(k){ if(ASSET_KEYS.indexOf(k)>-1) o.assets[k]=!!p.assets[k]; });
+  o.channels=blankObj(CHANNEL_KEYS);
+  Object.keys(p.channels||{}).forEach(function(k){ if(CHANNEL_KEYS.indexOf(k)>-1) o.channels[k]=!!p.channels[k]; });
+  o.term={kind:(p.term&&p.term.kind)||'open',until:String((p.term&&p.term.until)||''),years:String((p.term&&p.term.years)||'2')};
+  o.reconfirm=p.reconfirm!==false;
+  o.review={on:!(p.review&&p.review.on===false),days:String((p.review&&p.review.days)||'5'),
+    silence:(p.review&&p.review.silence==='publish')?'publish':'hold'};
+  o.nda=p.nda!==false;
+  o.log=(p.log||[]).map(function(l){return {date:String(l.date||''),what:String(l.what||'')};});
+  o.updated=p.updated||new Date().toISOString();
+  return o;
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE); if(!raw) return false;
+    var o=JSON.parse(raw); if(!o||!Array.isArray(o.records)) return false;
+    var base=blankState();
+    state=Object.assign(base,o);
+    state.settings=Object.assign({studio:''},o.settings||{});
+    state.ui=Object.assign(base.ui,o.ui||{});
+    state.records=(o.records||[]).map(normRecord);
+    state.archive=Array.isArray(o.archive)?o.archive:[];
+    /* A licence written by another build, or by hand, has to pass this build's
+       checksum; a key that does not is dropped rather than left holding a plan open. */
+    if(state.license&&state.license.verified!=='server'&&!keyChecksumOk(state.license.key)) state.license=null;
+    if(!state.sel||!state.records.some(function(r){return r.id===state.sel;})) state.sel=state.records[0]?state.records[0].id:'';
+    return true;
+  }catch(e){return false;}
+}
+var saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    try{localStorage.setItem(STORE,JSON.stringify(state));}
+    catch(e){toast('Could not save: browser storage is full or blocked.');}
+  },90);
+}
+function sel(){return state.records.filter(function(r){return r.id===state.sel;})[0]||null;}
+function touch(){var r=sel(); if(r) r.updated=new Date().toISOString();}
+
+/* ---------------- entitlement ---------------- */
+function ent(){
+  if(DEMO) return {plan:DEMO,demo:true};
+  var l=state.license;
+  if(!l) return {plan:'free'};
+  if(l.kind==='life') return {plan:'life'};
+  if(l.kind==='solo'){
+    if(l.expiresAt&&new Date(l.expiresAt)>new Date()) return {plan:'solo'};
+    return {plan:'free',expired:true};
+  }
+  return {plan:'free'};
+}
+function lim(){return PLANS[ent().plan]||PLANS.free;}
+
+/* ---------------- view ---------------- */
+function setView(v){state.ui.view=v;render();window.scrollTo(0,0);}
+function render(){
+  var e=ent(),L=PLANS[e.plan];
+  $('#planChip').textContent=L.label+(DEMO?' · demo':'')+(e.expired?' (expired)':'');
+  $('#planChip').className='chip plan'+(e.plan==='free'?' free':'');
+  $('#planChip2').textContent=L.label+(DEMO?' · demo':'')+(e.expired?' (expired)':'');
+  $('#planChip2').className='chip plan'+(e.plan==='free'?' free':'');
+  $('#countChip').textContent=L.records===1
+    ?(state.records.length<=1?state.records.length+' of 1 record':state.records.length+' records · the free plan holds one')
+    :state.records.length+' records';
+  $('#nReg').textContent=state.records.length;
+  $('#regSub').textContent=L.records===1
+    ?'Every client, what they let you show, and what runs out next. The free plan holds one record.'
+    :'Every client, what they let you show, and what runs out next. '+L.label+' holds as many as you send.';
+  $$('nav.tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.view===state.ui.view);});
+  ['register','permission','share','data','plan'].forEach(function(v){$('#view-'+v).classList.toggle('hide',state.ui.view!==v);});
+  renderRegister();
+  renderPermission();
+  if(state.ui.view==='share'){renderShareShell();refreshShare();}
+  renderData();
+  renderPlan();
+  save();
+}
+
+/* ---------------- register ---------------- */
+function matches(r,q){
+  if(!q) return true;
+  q=q.toLowerCase();
+  var hay=[r.client,r.project,r.deliverable,r.contact,r.role,r.descriptor,r.note,r.internal,
+    SC.credit(r.credit).name,
+    SC.tickedChannels(r).map(function(c){return c.name;}).join(' '),
+    SC.tickedAssets(r).map(function(a){return a.name;}).join(' ') ].join(' ').toLowerCase();
+  return hay.indexOf(q)>-1;
+}
+function filterRecords(){
+  var f=state.ui.filter||'all', q=(state.ui.q||'').trim();
+  return state.records.filter(function(r){
+    if(!matches(r,q)) return false;
+    var k=SC.status(r).k;
+    if(f==='all') return true;
+    if(f==='attention') return SC.needsAttention(r);
+    if(f==='active') return k==='active'||k==='expiring';
+    if(f==='withdrawn') return k==='withdrawn'||k==='late';
+    if(f==='draft') return k==='draft';
+    return true;
+  });
+}
+function renderRegister(){
+  var counts={active:0,attention:0,withdrawn:0,draft:0}, total=state.records.length;
+  state.records.forEach(function(r){
+    var k=SC.status(r).k;
+    if(k==='active'||k==='expiring') counts.active++;
+    if(SC.needsAttention(r)) counts.attention++;
+    if(k==='withdrawn'||k==='late') counts.withdrawn++;
+    if(k==='draft') counts.draft++;
+  });
+  var f=state.ui.filter||'all';
+  $('#regStats').innerHTML=[
+    ['all','All records',total,''],
+    ['active','Active',counts.active,''],
+    ['attention','Needs a look',counts.attention,counts.attention?'warn':''],
+    ['withdrawn','Withdrawn',counts.withdrawn,'']
+  ].map(function(s){
+    return '<button class="stat '+(s[3]||'')+(f===s[0]?' on':'')+'" data-filt="'+s[0]+'">'+
+      '<span class="k">'+s[1]+'</span><span class="v">'+s[2]+'</span></button>';
+  }).join('');
+  $('#regSearch').value=state.ui.q||'';
+  $('#regFilter').value=f;
+
+  var list=filterRecords();
+  var body=$('#regBody');
+  if(!state.records.length){
+    body.innerHTML='<div class="empty"><h3>No records yet</h3>'+
+      '<p>One record per client: what you may show, where, how you are credited and until when. Three or four fields and the client page is ready.</p>'+
+      '<div class="row"><button class="btn primary" data-new="1">New record</button><button class="btn" data-sample="1">Load the sample register</button></div></div>';
+    return;
+  }
+  if(!list.length){
+    body.innerHTML='<div class="empty"><p style="margin:0">Nothing matches that. Clear the search or pick another filter.</p></div>';
+    return;
+  }
+  var rows=list.map(function(r){
+    var st=SC.status(r), C=SC.credit(r.credit), end=SC.endDate(r);
+    var nx=st.next||'';
+    return '<tr data-open="'+r.id+'">'+
+      '<td data-l="Client" class="who"><b>'+SC.esc(r.client||'No client yet')+'</b><span>'+SC.esc(r.project||'Untitled project')+'</span></td>'+
+      '<td data-l="Permission"><span class="stag '+st.tone+'">'+SC.esc(st.label)+'</span></td>'+
+      '<td data-l="Credit">'+SC.esc(C.name)+'<div class="tiny muted">'+SC.tickedAssets(r).length+' of '+SC.ASSETS.length+' · '+SC.tickedChannels(r).length+' of '+SC.CHANNELS.length+' places</div></td>'+
+      '<td data-l="Ends" class="end">'+(end?SC.esc(SC.fmtDate(end)):'—')+'</td>'+
+      '<td data-l="Next" class="nx '+(st.tone==='warn'?'warn':st.tone==='bad'?'bad':'')+'">'+SC.esc(nx)+'</td>'+
+      '<td data-l="" class="nolabel" style="text-align:right;white-space:nowrap">'+
+        '<button class="iconbtn" data-dupe="'+r.id+'">Duplicate</button>'+
+        '<button class="iconbtn del" data-del="'+r.id+'">Delete</button></td>'+
+    '</tr>';
+  }).join('');
+  body.innerHTML='<div class="tablewrap"><table class="reg"><thead><tr>'+
+    '<th>Client and project</th><th>Permission</th><th>Credit</th><th>Ends</th><th>Next</th><th></th>'+
+    '</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    (state.records.length?(function(){
+      var n=state.records.filter(function(r){
+        var e=SC.endDate(r), d=e?SC.daysBetween(SC.today(),e):null;
+        return !r.withdrawnAt&&e&&d!=null&&d>=0&&d<=45;
+      }).length;
+      return '<p class="hint" style="margin-top:10px">'+n+' record'+(n===1?'':'s')+' end'+(n===1?'s':'')+
+        ' within 45 days. The register says so before the client has to.</p>';
+    })():'');
+}
+
+/* ---------------- permission editor ---------------- */
+function renderPermission(){
+  var r=sel();
+  if(!r){
+    $('#permBody').classList.add('hide');$('#permEmpty').classList.remove('hide');
+    $('#permEmpty').innerHTML='<div class="empty" style="margin-top:26px"><h3>No record open</h3>'+
+      '<p>The scope, the link and the statements all work from a record. Create one first.</p>'+
+      '<div class="row"><button class="btn primary" data-new="1">New record</button><button class="btn" data-view="register">See the register</button></div></div>';
+    return;
+  }
+  $('#permEmpty').classList.add('hide');$('#permBody').classList.remove('hide');
+  $('#permName').textContent=r.project||'Untitled project';
+  $('#recSwitch').innerHTML=state.records.map(function(x){
+    return '<option value="'+x.id+'"'+(x.id===r.id?' selected':'')+'>'+SC.esc(x.project||'Untitled project')+'</option>';}).join('');
+  $('#fClient').value=r.client;$('#fContact').value=r.contact;$('#fRole').value=r.role;
+  $('#fProject').value=r.project;$('#fDeliverable').value=r.deliverable;$('#fBy').value=r.by;
+  $('#fOther').value=r.other;$('#fDesc').value=r.descriptor;
+  $('#fGranted').value=r.granted;
+  $('#fTerm').value=r.term.kind;$('#fUntil').value=r.term.until;$('#fYears').value=r.term.years;
+  $('#fTakedown').value=r.takedown;$('#fReconfirm').value=r.reconfirm?'1':'0';
+  $('#fReview').value=r.review.on?'1':'0';$('#fReviewDays').value=r.review.days;$('#fSilence').value=r.review.silence;
+  $('#fNda').checked=!!r.nda;
+  $('#fNote').value=r.note;$('#fInternal').value=r.internal;
+  renderAssets(r);renderChannels(r);renderCredits(r);renderLog(r);syncTermFields();updateSummary();renderCreditPreview(r);
+}
+function renderAssets(r){
+  $('#assetList').innerHTML=SC.ASSETS.map(function(a){
+    return '<label class="chk"><input type="checkbox" data-asset="'+a.k+'"'+(r.assets[a.k]?' checked':'')+'>'+
+      '<span><span class="t">'+SC.esc(a.name)+'</span></span></label>';
+  }).join('');
+}
+function renderChannels(r){
+  $('#channelList').innerHTML=SC.CHANNELS.map(function(c){
+    return '<label class="chk"><input type="checkbox" data-channel="'+c.k+'"'+(r.channels[c.k]?' checked':'')+'>'+
+      '<span><span class="t">'+SC.esc(c.name)+'</span></span></label>';
+  }).join('');
+}
+function renderCredits(r){
+  $('#creditList').innerHTML=SC.CREDITS.map(function(c){
+    return '<label class="cred'+(r.credit===c.k?' on':'')+'"><span class="n"><input type="radio" name="credit" value="'+c.k+'"'+
+      (r.credit===c.k?' checked':'')+'>'+SC.esc(c.name)+'</span>'+
+      '<span class="d">'+SC.esc(c.short)+'</span><span class="tr">'+SC.esc(c.tradeoff)+'</span></label>';
+  }).join('');
+}
+function renderCreditPreview(r){
+  var C=SC.credit(r.credit);
+  var rows=[
+    ['Under the image',C.credit(r)],
+    ['In a case study',C.caseLine(r)],
+    ['In a proposal',C.deckLine(r)],
+    ['When they ask who',C.answer(r)]
+  ];
+  $('#creditPreview').innerHTML=rows.map(function(x){
+    return '<div class="row"><div class="lab">'+x[0]+'</div><div class="tx">'+SC.esc(x[1])+'</div>'+
+      '<button class="cp" data-copytext="'+encodeURIComponent(x[1])+'">Copy</button></div>';
+  }).join('');
+}
+function renderLog(r){
+  var t=$('#logTable');
+  if(!r.log.length){
+    t.innerHTML='<tbody><tr><td style="padding:16px;color:var(--muted-2);font-size:12.5px">No lines yet. One line when you ask, one when the answer comes back, one when it goes live — that is the record three years from now.</td></tr></tbody>';
+    return;
+  }
+  var head='<thead><tr><th style="width:150px">Date</th><th>What happened</th><th style="width:44px"></th></tr></thead>';
+  var rows=r.log.map(function(l,i){
+    return '<tr>'+
+      '<td data-l="Date"><input type="date" data-a="log" data-i="'+i+'" data-k="date" value="'+SC.esc(l.date)+'"></td>'+
+      '<td data-l="What"><input type="text" data-a="log" data-i="'+i+'" data-k="what" value="'+SC.esc(l.what)+'" placeholder="They said yes on the call; the logo is fine, the numbers are not."></td>'+
+      '<td data-l="" class="r"><button class="iconbtn del" data-ldel="'+i+'" title="Remove">✕</button></td>'+
+    '</tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+function syncTermFields(){
+  var k=$('#fTerm').value;
+  $('#wUntil').style.display=k==='date'?'':'none';
+  $('#wYears').style.display=k==='years'?'':'none';
+}
+function warnInner(w){
+  if(!w.length) return '<h3>Ready to send</h3><p>Nothing is missing from this record. Read it once as the client before you copy the link.</p>';
+  return '<h3>'+w.length+' thing'+(w.length===1?'':'s')+' to look at</h3><ul>'+w.map(function(x){return '<li>'+SC.esc(x)+'</li>';}).join('')+'</ul>';
+}
+function updateSummary(){
+  var r=sel(); if(!r) return;
+  var st=SC.status(r), C=SC.credit(r.credit), end=SC.endDate(r);
+  $('#sumTag').textContent=st.label;
+  $('#sumTag').className='stag '+st.tone;
+  $('#sumCredit').textContent=C.name+' · '+(end?'to '+SC.fmtDate(end):'no end date');
+  $('#sumNext').textContent=st.next||'';
+  $('#sumScope').textContent=SC.scopeLine(r);
+  var w=SC.warnings(r);
+  ['#warnBox','#warnBox2'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    el.className='warnbox'+(w.length?'':' ok');
+    el.innerHTML=warnInner(w);
+  });
+  var facts=[];
+  facts.push('agreed: '+(r.granted?SC.fmtDate(r.granted):'not yet'));
+  facts.push('ends: '+(end?SC.fmtDate(end):'no end date'));
+  facts.push('fresh yes: '+(r.reconfirmed?SC.fmtDate(r.reconfirmed):(r.granted?'none since the agreement':'—')));
+  if(r.withdrawnAt){
+    var dl=SC.addDays(r.withdrawnAt,SC.num(r.takedown,10));
+    facts.push('withdrawn: '+SC.fmtDate(r.withdrawnAt));
+    facts.push('off by: '+SC.fmtDate(dl));
+  }
+  $('#dateFacts').innerHTML=facts.map(function(f){return '· '+SC.esc(f);}).join('<br>');
+  $('#btnConfirm').textContent=r.granted?'Record a fresh yes':'Record their yes';
+}
+
+/* ---------------- share ---------------- */
+function tickObj(map,keys){var o={};keys.forEach(function(k){if(map&&map[k])o[k]=true;});return o;}
+function payloadFor(r){
+  return {v:1,project:r.project,client:r.client,contact:r.contact,role:r.role,
+    deliverable:r.deliverable,by:r.by||state.settings.studio||'',
+    assets:tickObj(r.assets,ASSET_KEYS),other:r.assets.other?r.other:'',
+    channels:tickObj(r.channels,CHANNEL_KEYS),
+    credit:r.credit,descriptor:r.descriptor,
+    term:{kind:r.term.kind,until:r.term.until,years:r.term.years},
+    reconfirm:r.reconfirm,review:{on:r.review.on,days:r.review.days,silence:r.review.silence},
+    takedown:r.takedown,nda:r.nda,granted:r.granted,reconfirmed:r.reconfirmed,
+    stats:r.stats,note:state.ui.incNote?r.note:'',
+    log:state.ui.incLog?r.log.filter(function(l){return l.what;}).map(function(l){return [l.date,l.what];}):[],
+    bf:lim().branding?1:0,at:new Date().toISOString()};
+}
+var shareToken=0;
+function renderShareShell(){
+  var r=sel();
+  if(!r){
+    $('#shareBody').classList.add('hide');$('#shareEmpty').classList.remove('hide');
+    $('#shareEmpty').innerHTML='<div class="empty" style="margin-top:26px"><h3>No record to share yet</h3>'+
+      '<p>A link is built from a record. Create one, then come back.</p><div class="row"><button class="btn primary" data-new="1">New record</button></div></div>';
+    return;
+  }
+  $('#shareEmpty').classList.add('hide');$('#shareBody').classList.remove('hide');
+  $('#incLog').checked=!!state.ui.incLog;
+  $('#incNote').checked=state.ui.incNote!==false;
+  var L=lim();
+  $('#shareBanner').innerHTML=L.branding
+    ? '<div class="banner free"><span>The free plan adds a small “Made with ShowClear · free plan” line to the page and a watermark to the PDF.</span><button class="btn sm" data-buy="solo">See Solo</button></div>'
+    : '<div class="banner ok"><span>'+PLANS[ent().plan].label+': no footer line on the page, and the PDF prints clean.</span></div>';
+}
+function refreshShare(){
+  var r=sel(); if(!r) return;
+  var token=++shareToken;
+  SC.encode(payloadFor(r)).then(function(code){
+    if(token!==shareToken) return;
+    var base;
+    try{base=new URL('share.html',location.href).href;}catch(e){base='share.html';}
+    var fr=$('#shareFrame'); if(fr){var want='#'+code; if(fr.dataset.want!==want){fr.dataset.want=want;fr.src='share.html?_='+token+want;}}
+    var url=base+'#'+code;
+    var inp=$('#shareLink'); if(inp) inp.value=url;
+    var meta=$('#linkMeta');
+    if(meta){
+      if(location.protocol==='file:'){
+        meta.textContent='This page is open from a file, so the link only works on this computer. Put the folder on a web host before you send a record.';
+      }else{
+        meta.textContent=url.length.toLocaleString('en-GB')+' characters · '+(code[0]==='z'?'compressed':'plain')+
+          (url.length>2400?' — long. Some chat apps cut long links; send the PDF instead.':' — fine for email, chat and a QR code.');
+      }
+    }
+  }).catch(function(){$('#linkMeta').textContent='Could not build the link in this browser.';});
+}
+
+/* ---------------- data ---------------- */
+function renderData(){
+  $('#fStudio').value=state.settings.studio||'';
+  var size=0; try{size=(localStorage.getItem(STORE)||'').length;}catch(e){}
+  $('#storeNote').textContent='Clearing site data, or using a private window, removes your records. Export the JSON first if you are moving machines. '+(size/1024).toFixed(1)+' KB used.';
+  var L=lim(), n=state.archive.length;
+  $('#verCount').textContent=L.archive?n+' of '+L.archive+' saved':'Solo and above';
+  $('#archHint').textContent=L.archive?(n+' saved · '+L.archive+' allowed'):'Free keeps none';
+  $('#btnSaveVersion').disabled=!L.archive;
+  $('#archList').innerHTML=n?state.archive.map(function(a){
+    return '<div class="it"><span class="nm">'+SC.esc(a.projectName||'Untitled')+' — '+SC.esc(a.client||'')+'</span><span class="dt">'+SC.esc(SC.fmtDateTime(a.at))+'</span>'+
+      '<button class="btn sm" data-archrestore="'+a.id+'">Restore</button><button class="iconbtn del" data-archdel="'+a.id+'">✕</button></div>';
+  }).join(''):'<div class="tiny muted">Nothing saved yet. Save a version before a big change so you can put it back.</div>';
+}
+function renderPlan(){
+  var e=ent(),L=PLANS[e.plan];
+  $('#planSub').textContent=e.plan==='free'
+    ?(e.expired?'Your licence has expired; this browser is back on the free plan.':'Free: one record, a watermarked PDF.')
+    :L.label+': unlimited records, the CSV register, no footer on the page, clean PDF.';
+  var lic=state.license;
+  $('#licState').textContent=DEMO
+    ?('Demo licence ('+PLANS[DEMO].label+') — a testing switch in the address bar. It is not a purchase and it is not saved; close the tab and it is gone.')
+    :lic?('Licence '+lic.key+' · '+(lic.kind==='life'?'lifetime':'expires '+SC.fmtDate(lic.expiresAt))+' · '+(lic.verified==='server'?'checked with the seller':'checked in this browser'))
+    :'No licence in this browser.';
+  $('#licHint').textContent=LICENSE_VERIFY_URL
+    ?'A key is checked with the seller on this page (POST /api/license). Nothing else is sent, and a key the seller does not know is refused.'
+    :'Polar, Gumroad and Payhip each issue a key with the receipt. This build has no server, so the key is checked in this browser against its own checksum: that stops a typo or an invented string, not somebody who reads the source. The seller\'s record of the purchase is the real one — write to the address at the bottom if a key stops working.';
+  $('#priceNote').textContent=checkoutLive()
+    ?'Prices are in US dollars. Tax is added at checkout by the provider, which is the merchant of record. If a price changes later, anyone already paying keeps the price they signed up at.'
+    :'Prices are in US dollars. No checkout is connected in this build, so nothing on this page can charge a card; tax will be added at checkout by the payment provider once it is connected. If a price changes later, anyone already paying keeps the price they signed up at.';
+  renderCheckoutNotice();
+  var rows=[
+    ['Records','1','Unlimited','Unlimited'],
+    ['Every field, both halves of the scope','Yes','Yes','Yes'],
+    ['The link the client opens','Yes, with a footer','Yes, no footer','Yes, no footer'],
+    ['A4 PDF','Watermarked','Clean','Clean'],
+    ['The register table','Yes','Yes','Yes'],
+    ['Register as CSV','—','Yes','Yes'],
+    ['Saved versions','—','10 per record','10 per record'],
+    ['JSON backup','Yes','Yes','Yes']
+  ];
+  $('#limTable').innerHTML='<thead><tr><th></th><th>Free</th><th>Solo</th><th>Lifetime</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>';}).join('')+'</tbody>';
+}
+
+/* ---------------- dialogs + toast ---------------- */
+var tT=null;
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('show');},2400);}
+function openDialog(title,body,actions){
+  $('#dlgTitle').textContent=title;$('#dlgBody').innerHTML=body;
+  var f=$('#dlgFoot');f.innerHTML='';
+  (actions||[{label:'Close',cls:'primary',fn:closeDialog}]).forEach(function(a){
+    var b=document.createElement('button');b.className='btn '+(a.cls||'');b.textContent=a.label;
+    b.addEventListener('click',a.fn);f.appendChild(b);
+  });
+  if(!$('#dlg').open) $('#dlg').showModal();
+}
+function closeDialog(){if($('#dlg').open)$('#dlg').close();}
+function copyText(text,msg){
+  var done=function(ok){toast(ok?(msg||'Copied'):'Copy was blocked — select the text instead.');};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},function(){legacy();});}
+  else legacy();
+  function legacy(){
+    try{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();done(!!ok);}
+    catch(e){done(false);}
+  }
+}
+
+/* ---------------- sample register ---------------- */
+function sampleRecords(){
+  return [
+    normRecord({
+      client:'Northwind Coffee',contact:'Sam Okafor',role:'Head of Brand',
+      project:'Spring menu landing page',
+      deliverable:'One landing page: copy, layout, and the built page handed over in the client CMS',
+      by:state.settings.studio||'Rosa Lindqvist — design and build, Malmö',
+      assets:{name:true,logo:true,shots:true,case:true,metrics:true,quote:true},
+      channels:{web:true,social:true,pdf:true},
+      credit:'quote',term:{kind:'date',until:'2027-06-30',years:'2'},
+      reconfirm:true,review:{on:true,days:'5',silence:'hold'},takedown:'10',nda:false,
+      granted:'2026-12-12',stats:'111111',
+      note:'The menu prices in the case study came from your own sheet. Nothing in it is a number you have not seen on this page.',
+      internal:'Sam signs off on brand, not on numbers. Ask again in June, before the launch, not after.',
+      log:[
+        {date:'2026-11-24',what:'Asked on the kickoff call. Sam said yes to the logo and a case study, and asked to see the page before it goes up.'},
+        {date:'2026-12-12',what:'Sent the record link with the delivery.'},
+        {date:'2026-12-13',what:'Confirmation line came back by email and is kept with the project folder.'},
+        {date:'2026-12-15',what:'Page published on the website and on LinkedIn, logo included.'}
+      ]
+    }),
+    normRecord({
+      client:'Halden & Co',contact:'Ingrid Halden',role:'Founder',
+      project:'Product page system',
+      deliverable:'Twelve product pages and the components behind them',
+      assets:{shots:true,case:true,metrics:true},
+      channels:{web:true,pdf:true,awards:true},
+      credit:'sector',descriptor:'a homeware brand in Oslo',
+      term:{kind:'date',until:'2026-12-31',years:'2'},reconfirm:false,
+      review:{on:true,days:'3',silence:'publish'},takedown:'14',nda:false,
+      granted:'2025-12-20',stats:'111111',
+      note:'The redesign is under wraps until their spring launch, so no names and no screenshots of the checkout.',
+      internal:'Ingrid is fine with the numbers. Ask for a quote when the launch is public.',
+      log:[
+        {date:'2025-12-20',what:'Agreed by email for one year: sector credit, no logo, no name.'},
+        {date:'2026-11-30',what:'Award entry submitted with the sector credit.'}
+      ]
+    }),
+    normRecord({
+      client:'Meridian Bank',contact:'Ana Ferreira',role:'Procurement',
+      project:'Onboarding flow audit',
+      deliverable:'A flow audit and a rebuilt set of onboarding screens',
+      assets:{shots:true,case:true},
+      channels:{web:true},
+      credit:'anon',term:{kind:'open',until:'',years:'2'},reconfirm:true,
+      review:{on:true,days:'5',silence:'hold'},takedown:'10',nda:true,
+      granted:'2026-06-02',reconfirmed:'',withdrawnAt:'2026-12-10',
+      withdrawReason:'Rebrand in progress; they asked for it to come down until the new identity is public.',
+      stats:'111011',
+      note:'',
+      internal:'The PDF is still attached to two pitches. Take it out of both.',
+      log:[
+        {date:'2026-06-02',what:'Signed off by procurement after legal review; anonymous credit only.'},
+        {date:'2026-12-10',what:'Asked in writing to take it down. Removed from the website the same afternoon; the PDF is still in two pitches.'}
+      ]
+    })
+  ];
+}
+
+/* ---------------- actions ---------------- */
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+
+  var b=t.closest('[data-view]');
+  if(b){setView(b.dataset.view);return;}
+
+  var filt=t.closest('[data-filt]');
+  if(filt){state.ui.filter=filt.dataset.filt;renderRegister();save();return;}
+
+  var dup=t.closest('[data-dupe]');
+  if(dup){duplicate(dup.dataset.dupe);return;}
+  var del=t.closest('[data-del]');
+  if(del){askDelete(del.dataset.del);return;}
+  var open=t.closest('[data-open]');
+  if(open){state.sel=open.dataset.open;setView('permission');return;}
+
+  if(t.closest('[data-new]')){newRecord();return;}
+  if(t.closest('[data-sample]')){addSample(false);return;}
+  if(t.closest('#btnNew')){newRecord();return;}
+  if(t.closest('#btnSample')){addSample(true);return;}
+
+  if(t.closest('#btnAddLog')){var r1=sel();if(!r1)return;r1.log.push({date:SC.today(),what:''});renderLog(r1);touch();save();return;}
+  var ldel=t.closest('[data-ldel]');
+  if(ldel){var r2=sel();r2.log.splice(+ldel.dataset.ldel,1);renderLog(r2);touch();save();return;}
+
+  var ct=t.closest('[data-copytext]');
+  if(ct){copyText(decodeURIComponent(ct.dataset.copytext));return;}
+
+  if(t.closest('#btnConfirm')){confirmRecord();return;}
+  if(t.closest('#btnWithdraw')){askWithdraw();return;}
+
+  if(t.closest('#btnCopyLink')){copyText($('#shareLink').value,'Link copied');return;}
+  if(t.closest('#btnOpen')){openRecord(false);return;}
+  if(t.closest('#btnPrint')){openRecord(true);return;}
+
+  if(t.closest('#btnSaveVersion')){saveVersion();return;}
+  var ar=t.closest('[data-archrestore]');
+  if(ar){askRestore(ar.dataset.archrestore);return;}
+  var ad=t.closest('[data-archdel]');
+  if(ad){state.archive=state.archive.filter(function(a){return a.id!==ad.dataset.archdel;});renderData();save();return;}
+
+  if(t.closest('#btnExportJson')){exportJson();return;}
+  if(t.closest('#btnImportJson')){$('#jsonFile').click();return;}
+  if(t.closest('#btnExportCsv')){exportCsv();return;}
+  if(t.closest('#btnReset')){askReset();return;}
+
+  if(t.closest('#btnLicense')){askLicence();return;}
+  if(t.closest('#btnCheckout')){openDialog('Where to buy',checkoutBody(),[{label:'Close',cls:'ghost',fn:closeDialog},{label:'Write to reserve',cls:'violet',fn:reserveByEmail}]);return;}
+  var buy=t.closest('[data-buy]');
+  if(buy){buyDialog(buy.dataset.buy);return;}
+});
+$('#dlg').addEventListener('click',function(e){if(e.target===$('#dlg'))closeDialog();});
+
+/* field edits */
+$('#view-permission').addEventListener('input',function(ev){
+  var el=ev.target, r=sel(); if(!r) return;
+  var f=el.dataset.f;
+  if(f){
+    if(f==='termkind'){r.term.kind=el.value;syncTermFields();updateSummary();touch();save();return;}
+    if(f==='termuntil'){r.term.until=el.value;updateSummary();touch();save();return;}
+    if(f==='termyears'){r.term.years=el.value;updateSummary();touch();save();return;}
+    if(f==='reviewon'||f==='silence'||f==='nda'||f==='reconfirm'){return;}
+    if(f==='takedown'){r.takedown=el.value;updateSummary();touch();save();return;}
+    if(f==='reviewdays'){r.review.days=el.value;updateSummary();touch();save();return;}
+    r[f]=el.value;
+    if(f==='project') $('#permName').textContent=el.value||'Untitled project';
+    if(f==='client'||f==='contact'||f==='role'||f==='descriptor') renderCreditPreview(r);
+    updateSummary();touch();save();return;
+  }
+  if(el.dataset.a==='log'){
+    var i=+el.dataset.i; if(r.log[i]){r.log[i][el.dataset.k]=el.value;touch();save();}
+  }
+});
+$('#view-permission').addEventListener('change',function(ev){
+  var el=ev.target, r=sel(); if(!r) return;
+  if(el.dataset.asset){r.assets[el.dataset.asset]=el.checked;updateSummary();touch();save();return;}
+  if(el.dataset.channel){r.channels[el.dataset.channel]=el.checked;updateSummary();touch();save();return;}
+  if(el.name==='credit'){r.credit=el.value;renderCredits(r);renderCreditPreview(r);updateSummary();touch();save();return;}
+  if(el.dataset.f==='termkind'){r.term.kind=el.value;syncTermFields();updateSummary();touch();save();return;}
+  if(el.dataset.f==='reviewon'){r.review.on=el.value==='1';updateSummary();touch();save();return;}
+  if(el.dataset.f==='silence'){r.review.silence=el.value;updateSummary();touch();save();return;}
+  if(el.dataset.f==='reconfirm'){r.reconfirm=el.value==='1';updateSummary();touch();save();return;}
+  if(el.dataset.f==='nda'){r.nda=el.checked;updateSummary();touch();save();return;}
+});
+$('#recSwitch').addEventListener('change',function(){state.sel=this.value;render();});
+$('#regSearch').addEventListener('input',function(){state.ui.q=this.value;renderRegister();save();});
+$('#regFilter').addEventListener('change',function(){state.ui.filter=this.value;renderRegister();save();});
+$('#fStudio').addEventListener('input',function(){state.settings.studio=this.value;save();});
+$('#incLog').addEventListener('change',function(){state.ui.incLog=this.checked;save();refreshShare();});
+$('#incNote').addEventListener('change',function(){state.ui.incNote=this.checked;save();refreshShare();});
+$('#jsonFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var o=JSON.parse(rd.result);
+      if(!o||!Array.isArray(o.records)) throw new Error('not a backup');
+      openDialog('Replace what is in this browser?',
+        '<p>The file holds <b>'+o.records.length+' record'+(o.records.length===1?'':'s')+'</b>. Importing replaces everything in this browser.</p>'+
+        '<p class="hint">A backup can carry more records than the free plan holds. It is a backup, not a way round the plan; the limit applies when you make a new one.</p>',
+        [{label:'Cancel',cls:'ghost',fn:closeDialog},
+         {label:'Replace',cls:'primary',fn:function(){
+            state.records=o.records.map(normRecord);
+            state.settings.studio=(o.settings&&o.settings.studio)||state.settings.studio;
+            state.archive=Array.isArray(o.archive)?o.archive:[];
+            state.sel=state.records[0]?state.records[0].id:'';
+            closeDialog();render();toast('Backup restored');
+         }}]);
+    }catch(e){toast('That file is not a ShowClear backup.');}
+    $('#jsonFile').value='';
+  };
+  rd.readAsText(f);
+});
+
+/* ---------------- record actions ---------------- */
+function atCap(){return state.records.length>=lim().records;}
+function paywallNow(){
+  openDialog('The free plan holds one record',
+    '<p>You already have your free record. A second client is where Solo starts.</p>'+
+    '<p><b>Solo — $9 a month</b> (or $6 with the code <b>EARLYBIRD</b> while the coupon runs): unlimited records, the register as CSV, 10 saved versions per record, no footer on the page and a clean A4 PDF.</p>'+
+    '<p><b>Lifetime — $19 once</b> is the same, paid once.</p><p>7 days to ask for the money back, no reason needed.</p>',
+    [{label:'Not now',cls:'ghost',fn:closeDialog},
+     {label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+}
+function newRecord(){
+  if(atCap()){paywallNow();return;}
+  var r=blankRecord(); r.by=state.settings.studio||'';
+  state.records.unshift(r); state.sel=r.id; render(); setView('permission');
+}
+function addSample(goThere){
+  if(state.records.length){
+    openDialog('The register is not empty',
+      '<p>The sample is three records from one studio. It only loads into an empty workbench, so it will not sit on top of yours.</p>'+
+      '<p class="hint">Export your JSON first if you want to look at the sample and come back.</p>',
+      [{label:'Close',cls:'ghost',fn:closeDialog}]);
+    return;
+  }
+  state.records=sampleRecords();
+  state.sel=state.records[0].id;
+  render();
+  if(goThere) setView('register');
+  toast('Three records, one studio, one year');
+}
+function duplicate(id){
+  if(atCap()){paywallNow();return;}
+  var src=state.records.filter(function(r){return r.id===id;})[0]; if(!src) return;
+  var c=normRecord(JSON.parse(JSON.stringify(src)));
+  c.id='r'+SC.uid(); c.project=(src.project||'Untitled project')+' (copy)';
+  c.granted=''; c.reconfirmed=''; c.withdrawnAt=''; c.withdrawReason=''; c.log=[];
+  c.updated=new Date().toISOString();
+  state.records.unshift(c);state.sel=c.id;render();toast('Duplicated as a new record');
+}
+function askDelete(id){
+  var r=state.records.filter(function(x){return x.id===id;})[0]; if(!r) return;
+  openDialog('Delete this record?',
+    '<p><b>'+SC.esc(r.project||'Untitled project')+'</b> for '+SC.esc(r.client||'no client')+' goes from this browser. A link you already sent keeps working: it is a snapshot and cannot be recalled.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Delete',cls:'primary',fn:function(){
+        state.records=state.records.filter(function(x){return x.id!==id;});
+        if(state.sel===id) state.sel=state.records[0]?state.records[0].id:'';
+        closeDialog();render();toast('Record deleted');
+     }}]);
+}
+function confirmRecord(){
+  var r=sel(); if(!r) return;
+  if(!r.granted){
+    openDialog('Record their yes',
+      '<p>Set the date the client agreed, and add a line to the history saying how it came back — a reply, a call, a line pasted from the page.</p>'+
+      '<p class="hint">The date is what the register counts from. A record with no date stays a draft.</p>',
+      [{label:'Cancel',cls:'ghost',fn:closeDialog},
+       {label:'Agreed today',cls:'primary',fn:function(){
+          r.granted=SC.today(); r.reconfirmed=SC.today();
+          r.log.push({date:SC.today(),what:'Confirmation recorded by hand.'});
+          closeDialog();renderPermission();touch();save();toast('Recorded — the register counts from today');
+       }}]);
+    return;
+  }
+  freshYes();
+}
+function freshYes(){
+  var r=sel(); if(!r) return;
+  openDialog('Record a fresh yes',
+    '<p>This sets “asked again” to today and adds a line to the history. Use it when the client has confirmed again — not to make a warning go away.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Confirmed today',cls:'primary',fn:function(){
+        r.reconfirmed=SC.today();
+        if(!r.granted) r.granted=SC.today();
+        r.log.push({date:SC.today(),what:'Asked again and confirmed in writing.'});
+        closeDialog();renderPermission();touch();save();toast('Fresh yes recorded');
+     }}]);
+}
+function askWithdraw(){
+  var r=sel(); if(!r) {toast('Open a record first.');return;}
+  if(r.withdrawnAt){
+    openDialog('This record is already withdrawn',
+      '<p>Withdrawn on '+SC.fmtDate(r.withdrawnAt)+'. The takedown was due by '+SC.fmtDate(SC.addDays(r.withdrawnAt,SC.num(r.takedown,10)))+'.</p>'+
+      '<p class="hint">Put it back only with a new yes from the client, and write that in the history.</p>',
+      [{label:'Close',cls:'ghost',fn:closeDialog},
+       {label:'Put it back with a new yes',cls:'primary',fn:function(){
+          r.withdrawnAt=''; r.withdrawReason=''; r.reconfirmed=SC.today();
+          r.log.push({date:SC.today(),what:'Withdrawal lifted after a new yes from the client.'});
+          closeDialog();renderPermission();touch();save();toast('Back on the register');
+       }}]);
+    return;
+  }
+  openDialog('Withdraw this record',
+    '<p>The client asked you to stop, or you decided to. This starts the clock: off everything within <b>'+SC.num(r.takedown,10)+' days</b>, which is what the page promised them.</p>'+
+    '<p class="hint">The register keeps the record and the reason, so the next person who asks why it is not on the site gets an answer.</p>'+
+    '<div style="margin-top:10px"><label class="tiny muted" style="font-weight:800;letter-spacing:.08em">WHY</label>'+
+    '<textarea id="wdReason" rows="2" style="margin-top:4px" placeholder="Asked by the client on a call; the rebrand is not public yet."></textarea></div>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Withdraw today',cls:'primary',fn:function(){
+        var why=($('#wdReason')&&$('#wdReason').value||'').trim();
+        r.withdrawnAt=SC.today(); r.withdrawReason=why;
+        r.log.push({date:SC.today(),what:'Withdrawn'+(why?': '+why:' by hand.')});
+        closeDialog();renderPermission();touch();save();toast('Withdrawn — off by '+SC.fmtDate(SC.addDays(r.withdrawnAt,SC.num(r.takedown,10))));
+     }}]);
+}
+
+/* ---------------- versions ---------------- */
+function saveVersion(){
+  var r=sel(); if(!r){toast('Open a record first.');return;}
+  var L=lim();
+  if(!L.archive){
+    openDialog('Saved versions are on Solo',
+      '<p>Solo keeps 10 saved copies per record, so a permission can be put back the way it was before a client asked for a change.</p>',
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+    return;
+  }
+  var mine=state.archive.filter(function(a){return a.rid===r.id;});
+  state.archive.unshift({id:'v'+SC.uid(),at:new Date().toISOString(),rid:r.id,projectName:r.project,client:r.client,data:JSON.parse(JSON.stringify(r))});
+  if(mine.length>=L.archive){
+    var drop=state.archive.filter(function(a){return a.rid===r.id;}).slice(-1)[0];
+    state.archive=state.archive.filter(function(a){return a.id!==drop.id;});
+  }
+  renderData();save();toast('Version saved');
+}
+function askRestore(id){
+  var v=state.archive.filter(function(a){return a.id===id;})[0]; if(!v) return;
+  openDialog('Put this version back?',
+    '<p>'+SC.esc(v.projectName||'Untitled')+' as it was on '+SC.esc(SC.fmtDateTime(v.at))+'. The current version is replaced.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Restore',cls:'primary',fn:function(){
+        var cur=state.records.filter(function(r){return r.id===v.rid;})[0];
+        var restored=normRecord(JSON.parse(JSON.stringify(v.data)));
+        restored.id=v.rid;
+        if(cur){state.records=state.records.map(function(r){return r.id===v.rid?restored:r;});}
+        else state.records.unshift(restored);
+        state.sel=v.rid;closeDialog();render();toast('Version restored');
+     }}]);
+}
+
+/* ---------------- export ---------------- */
+function download(name,text,type){
+  var blob=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function exportJson(){
+  var out={app:'showclear',version:1,exportedAt:new Date().toISOString(),settings:state.settings,
+    records:state.records,archive:state.archive};
+  download('showclear-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(out,null,2),'application/json');
+  toast('Backup downloaded');
+}
+function csvCell(v){
+  var s=String(v==null?'':v);
+  return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function exportCsv(){
+  var L=lim();
+  if(!L.csv){
+    openDialog('The register as CSV is on Solo',
+      '<p>One row per client: status, credit level, places, start, end, days left, the confirmation date and the takedown deadline. Useful at the end of a year, or when a client asks what you were told.</p>',
+      [{label:'Close',cls:'ghost',fn:closeDialog},{label:'See plans',cls:'violet',fn:function(){closeDialog();setView('plan');}}]);
+    return;
+  }
+  var head=['client','project','status','credit','things_shown','places','granted','ends','days_left',
+    'last_confirmed','withdrawn_on','takedown_due','contact','contact_role','nda'];
+  var rows=state.records.slice().sort(function(a,b){
+    var sa=SC.status(a), sb=SC.status(b);
+    var ra=sa.days==null?1e9:sa.days, rb=sb.days==null?1e9:sb.days;
+    return ra-rb||String(a.client||'').localeCompare(String(b.client||''));
+  }).map(function(r){
+    var st=SC.status(r), end=SC.endDate(r);
+    var due=r.withdrawnAt?SC.addDays(r.withdrawnAt,SC.num(r.takedown,10)):'';
+    return [r.client,r.project,st.label,SC.credit(r.credit).name,
+      SC.tickedAssets(r).length+' of '+SC.ASSETS.length,
+      SC.tickedChannels(r).map(function(c){return c.short;}).join(' | '),
+      r.granted,end,st.days==null?'':st.days,
+      r.reconfirmed||r.granted||'',r.withdrawnAt,due,r.contact||'',r.role||'',
+      r.nda?'yes':'no'].map(csvCell).join(',');
+  });
+  download('showclear-register-'+new Date().toISOString().slice(0,10)+'.csv',[head.join(',')].concat(rows).join('\n'),'text/csv;charset=utf-8');
+  toast('Register downloaded');
+}
+function askReset(){
+  openDialog('Delete everything in this browser?',
+    '<p>Every record and saved version goes. Export the JSON first if you might want any of it back.</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Delete all',cls:'primary',fn:function(){
+        try{localStorage.removeItem(STORE);localStorage.removeItem('sc_ack');}catch(e){}
+        state=blankState();closeDialog();render();toast('Everything deleted');
+     }}]);
+}
+
+/* ---------------- licence + checkout ---------------- */
+var CHECKOUT={polar:{solo:'',life:''},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
+
+/* Where a licence key is checked.
+   ''      -> static mode: the checksum below decides, in this browser.
+   a URL   -> server mode: POST {key} and wait for {valid:true,plan,expiresAt}.
+   Point it at the licence endpoint of the optional Worker in ../worker:
+     var LICENSE_VERIFY_URL='https://showclear-licence.<subdomain>.workers.dev/api/license';
+   Nothing else in this build ever contacts a server, and with this left empty it
+   makes no request of its own at all. */
+var LICENSE_VERIFY_URL='';
+
+/* The key rule — SC-<TIER>-<BODY>-<SIG>. The same rule is written in
+   worker/src/index.ts (issuing) and qa/mint_test_key.py (the readable reference).
+   All three must agree or every key minted here is refused in the browser. */
+var LIC_ALPHABET='0123456789ABCDEFGHJKMNPQRSTVWXYZ';   /* Crockford base32: no I, L, O, U */
+var LIC_SALT='COREBRIDGE/SHOWCLEAR/v1';
+var LIC_TIERS={SOLO:'solo',LIFE:'life'};
+var KEYRE=/^SC-(SOLO|LIFE)-([0-9A-Z]{4})-([0-9A-Z]{4})$/;
+var CRCT=(function(){var t=new Array(256),c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++){c=(c&1)?((0xEDB88320^(c>>>1))>>>0):(c>>>1);}t[n]=c>>>0;}return t;})();
+function crc32(str){var s=unescape(encodeURIComponent(str)),c=0xFFFFFFFF;for(var i=0;i<s.length;i++){c=(CRCT[(c^s.charCodeAt(i))&0xFF]^(c>>>8))>>>0;}return (c^0xFFFFFFFF)>>>0;}
+function fnv1a(str){var s=unescape(encodeURIComponent(str)),h=0x811C9DC5;for(var i=0;i<s.length;i++){h=(h^s.charCodeAt(i))>>>0;h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+function keySig(tier,body){var m=LIC_SALT+'|'+tier+'|'+body;var h=(crc32(m)^fnv1a(m))>>>0;return [15,10,5,0].map(function(sh){return LIC_ALPHABET[(h>>>sh)&31];}).join('');}
+function keyShape(key){return KEYRE.exec(key||'');}
+function keyChecksumOk(key){var m=keyShape(key);return !!m&&keySig(m[1],m[2])===m[3];}
+
+var LIC_FAIL='sc_lic_fail';
+function licFails(){try{return JSON.parse(localStorage.getItem(LIC_FAIL)||'{}')||{};}catch(e){return {};}}
+function licBlocked(){var f=licFails();return (f.n||0)>=5&&(Date.now()-(f.t||0))<60000;}
+function licFail(){var f=licFails();f.n=(f.n||0)+1;f.t=Date.now();try{localStorage.setItem(LIC_FAIL,JSON.stringify(f));}catch(e){}}
+function licClear(){try{localStorage.removeItem(LIC_FAIL);}catch(e){}}
+function activateLicence(key,kind,verified,serverExpiry){
+  var exp=kind==='life'?'':(serverExpiry||new Date(Date.now()+90*864e5).toISOString());
+  state.license={key:key,kind:kind,expiresAt:exp,verified:verified||'checksum',checkedAt:new Date().toISOString()};
+  licClear();closeDialog();render();
+  toast('Licence accepted: '+PLANS[ent().plan].label);
+}
+function askLicence(){
+  openDialog('Enter a licence key',
+    '<p>Paste the key from your receipt.</p><input id="licBox" type="text" placeholder="SC-SOLO-XXXX-XXXX" autocomplete="off" spellcheck="false">'+
+    '<p class="hint" style="margin-top:8px">Solo keys run for 90 days from the day they are entered and are renewed with each payment. Lifetime keys do not expire.</p>'+
+    '<p class="hint" id="licMsg" style="margin-top:6px">'+(LICENSE_VERIFY_URL
+      ?'The key is checked with the seller before anything turns on.'
+      :'This build has no server: the key is checked here against its own checksum. That keeps out a typo or a made-up string, not somebody who reads the source. Where the app is connected to the seller\'s licence server, the key is checked there instead.')+'</p>',
+    [{label:'Cancel',cls:'ghost',fn:closeDialog},
+     {label:'Turn it on',cls:'primary',fn:function(){
+        if(licBlocked()){toast('Too many wrong keys from this browser. Wait a minute, then try again.');return;}
+        var key=($('#licBox').value||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+        var m=keyShape(key);
+        if(!m){licFail();toast('That is not the shape of a key from a receipt.');return;}
+        if(!keyChecksumOk(key)){licFail();toast('That key does not check out. One wrong character is enough — copy it again from the receipt.');return;}
+        var kind=LIC_TIERS[m[1]];
+        if(!LICENSE_VERIFY_URL){activateLicence(key,kind,'checksum');return;}
+        var btn=this,msg=$('#licMsg');
+        if(btn) btn.disabled=true;
+        if(msg) msg.textContent='Checking with the seller…';
+        fetch(LICENSE_VERIFY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:key})})
+          .then(function(res){return res.json().then(function(j){return {ok:res.ok,body:j||{}};},function(){return {ok:false,body:{}};});})
+          .then(function(res){
+            if(btn) btn.disabled=false;
+            var b=res.body||{};
+            if(res.ok&&b.valid){
+              var plan=String(b.plan||'').toLowerCase();
+              activateLicence(key,(plan==='solo'||plan==='life')?plan:kind,'server',b.expiresAt);
+            }else{
+              licFail();
+              if(msg) msg.textContent=b.message||'The seller has no record of that key. Nothing was turned on.';
+              toast('The licence server did not accept that key.');
+            }
+          })
+          .catch(function(){
+            if(btn) btn.disabled=false;
+            if(msg) msg.textContent='Could not reach the licence server, so nothing was turned on. Try again when you are online, or write to bridgeco31@gmail.com.';
+            toast('Licence server unreachable — nothing changed.');
+          });
+     }}]);
+}
+function checkoutLive(){
+  for(var p in CHECKOUT){
+    if(!Object.prototype.hasOwnProperty.call(CHECKOUT,p)) continue;
+    for(var k in CHECKOUT[p]){
+      if(Object.prototype.hasOwnProperty.call(CHECKOUT[p],k)&&CHECKOUT[p][k]) return true;
+    }
+  }
+  return false;
+}
+function renderCheckoutNotice(){
+  var el=$('#checkoutNotice'); if(!el) return;
+  el.innerHTML=checkoutLive()
+    ?'Checkout is open. <b>Polar</b> is the merchant of record: cards, tax receipts and refunds. <b>Gumroad</b> and <b>Payhip</b> sell the same plans, and a licence key arrives with the receipt.'
+    :'<b>Checkout is not connected yet.</b> Nothing on this page can charge a card, and the buttons below only explain the plans. Payment through Polar, Gumroad or Payhip opens after setup; until then write to <a href="mailto:bridgeco31@gmail.com?subject=ShowClear%20reservation">bridgeco31@gmail.com</a> with the plan you want and you will get a payment link and a licence key.';
+}
+function checkoutBody(){
+  return '<ul><li><b>Solo — $9 a month</b> ($6 with the code <b>EARLYBIRD</b> while the coupon runs): unlimited records, the CSV register, versions, no footer, clean PDF.</li>'+
+    '<li><b>Lifetime — $19 once</b>: the same, paid once.</li>'+
+    '<li>7 days to ask for the money back, no reason needed. '+(checkoutLive()
+      ?'Polar is the merchant of record; Gumroad and Payhip also sell it.'
+      :'No payment is connected in this build yet, so nothing here charges anything.')+'</li></ul>';
+}
+function reserveByEmail(){
+  location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('ShowClear — reservation')+'&body='+encodeURIComponent('Plan: \nName: \n');
+}
+function buyDialog(kind){
+  var titles={solo:'Solo — $9 a month',life:'Lifetime — $19 once'};
+  var bodies={
+    solo:'<p><b>Unlimited records, the CSV register, a clean PDF and no footer on the page.</b> Cancel any time from the receipt; it runs to the end of the paid month.</p>',
+    life:'<p><b>The same as Solo, paid once.</b> Unlimited records, clean PDF, no footer, versions and CSV. No renewal.</p>'
+  };
+  openDialog(titles[kind],bodies[kind]+checkoutBody(),
+    [{label:'Close',cls:'ghost',fn:closeDialog},
+     {label:'Polar',cls:'violet',fn:function(){goCheckout('polar',kind);}},
+     {label:'Gumroad',cls:'primary',fn:function(){goCheckout('gumroad',kind);}},
+     {label:'Payhip',cls:'primary',fn:function(){goCheckout('payhip',kind);}}]);
+}
+function goCheckout(provider,kind){
+  var url=(CHECKOUT[provider]||{})[kind];
+  if(url){window.open(url,'_blank','noopener');return;}
+  openDialog('Checkout is not open yet',
+    '<p>The '+SC.esc(provider)+' checkout is not connected yet. Nothing is charged here.</p>'+
+    '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want and you will get a payment link and a licence key.</p>',
+    [{label:'Close',cls:'ghost',fn:closeDialog},{label:'Write to reserve',cls:'violet',fn:reserveByEmail}]);
+}
+function openRecord(print){
+  var v=$('#shareLink').value; if(!v){toast('The link is still being built.');return;}
+  window.open(print?v.replace('share.html#','share.html?print=1#'):v,'_blank','noopener');
+}
+
+/* ---------------- boot ---------------- */
+function boot(){
+  var q=location.search;
+  if(/[?&]reset=1/.test(q)){try{localStorage.removeItem(STORE);}catch(e){} state=blankState();}
+  else load();
+  var dm=q.match(/[?&]demo_key=(solo|life)/);
+  if(dm) DEMO=dm[1];
+  if(/[?&]sample=1/.test(q)){ addSample(false); }
+  var m=q.match(/[?&]view=([a-z]+)/);
+  if(m&&['register','permission','share','data','plan'].indexOf(m[1])>-1) state.ui.view=m[1];
+  render();
+}
+boot();
+
+window.SCApp={
+  state:function(){return state;},
+  version:'1.0',
+  sample:sampleRecords,
+  licence:{
+    sig:keySig, valid:keyChecksumOk, shape:function(k){return !!keyShape(String(k||'').toUpperCase());},
+    setVerifyUrl:function(u){LICENSE_VERIFY_URL=String(u||'');render();},
+    verifyUrl:function(){return LICENSE_VERIFY_URL;}
+  },
+  checkout:{config:CHECKOUT,live:checkoutLive,render:renderCheckoutNotice}
+};
+})();
+</script>
+</body>
+</html>

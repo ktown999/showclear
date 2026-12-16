@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permission record</title>
+<meta name="description" content="A dated record of what may be shown of a project, where it may appear, how the client is credited and until when. Opens without an account and prints as one A4 page.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12161F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312161F'/%3E%3Cpath d='M9 21V11l7-3 7 3v10l-7 3z' fill='%238FB3E8'/%3E%3Cpath d='M12 14h8M12 17h5' stroke='%2312161F' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-style:normal;font-display:swap;src:url("assets/inter-400.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-style:normal;font-display:swap;src:url("assets/inter-600.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-style:normal;font-display:swap;src:url("assets/inter-700.woff2") format("woff2")}
+:root{
+  --ink:#12161F;--ink-2:#2B3140;--muted:#5A6375;--muted-2:#6F798B;
+  --bg:#F3F5F8;--card:#fff;--line:#DDE2EA;--line-2:#EBEEF4;
+  --accent:#2A4E8C;--accent-soft:#E6ECF7;
+  --ok:#1B5E43;--ok-soft:#E4F0E9;--warn:#8A5510;--warn-soft:#FBF2DA;--bad:#9C3A22;--bad-soft:#FBEBE4;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(18,22,31,.2)}
+a:hover{border-color:var(--accent);color:var(--accent)}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+
+.bar{border-bottom:1px solid var(--line);background:rgba(243,245,248,.94);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+.bar .in{display:flex;align-items:center;justify-content:space-between;gap:14px;height:46px;font-size:12px;color:var(--muted)}
+.bar .nm{font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.bar .sp{display:inline-flex;gap:7px;align-items:center}
+.bar .sq{width:9px;height:9px;border-radius:2px;background:var(--accent);display:inline-block}
+
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:24px 0 34px;padding:36px 42px 28px;box-shadow:0 1px 2px rgba(18,22,31,.04),0 16px 40px rgba(18,22,31,.06);position:relative;overflow:hidden}
+
+/* head */
+.r-head{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.r-eyebrow{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.r-title{font-size:clamp(25px,4vw,36px);line-height:1.08;letter-spacing:-.03em;margin:8px 0 6px;font-weight:700}
+.r-meta{font-size:13px;color:var(--muted)}
+.r-meta .dot{margin:0 7px;color:var(--muted-2)}
+.r-snap{font-size:11px;color:var(--muted-2);margin-top:6px;font-family:var(--mono)}
+
+/* hero */
+.r-hero{margin-top:18px;background:#F7F9FC;border:1px solid var(--line);border-radius:11px;padding:13px 15px 12px}
+.r-herotop{display:grid;grid-template-columns:auto auto 1fr;gap:4px 22px;align-items:baseline}
+.r-what{grid-column:1/-1;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 2px}
+.r-stat{display:flex;align-items:baseline;gap:6px}
+.r-stat b{font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.r-stat span{font-size:10px;color:var(--muted-2);max-width:90px;line-height:1.2}
+.r-stat.wide b{font-size:13.5px;letter-spacing:-.01em}
+@media (max-width:620px){.r-herotop{grid-template-columns:auto auto;gap:4px 16px}}
+.r-scope{font-size:12.5px;color:var(--ink-2);margin:9px 0 0;line-height:1.45}
+.r-fine{font-size:10.5px;color:var(--muted-2);margin:5px 0 0;line-height:1.45}
+
+/* sections */
+.r-sec{margin-top:18px;break-inside:avoid}
+.r-sec h2{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:7px}
+.r-n{font-size:9px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 6px;letter-spacing:.02em}
+.r-cols .r-note-line{font-size:11px;color:var(--muted);margin:6px 0 0}
+.r-note-line b{color:var(--ink-2)}
+.r-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 18px}
+.r-list.two{grid-template-columns:1fr 1fr}
+.r-list li{display:flex;gap:7px;align-items:flex-start;font-size:11.5px;line-height:1.4;color:var(--ink-2)}
+.r-list li.off{color:var(--muted-2)}
+.r-tick{width:13px;height:13px;border-radius:3px;border:1px solid var(--line);flex:0 0 13px;display:flex;align-items:center;justify-content:center;font-size:8.5px;line-height:1;margin-top:2px;background:#fff}
+li.on .r-tick,.r-claims li.on .r-tick{background:var(--accent);border-color:var(--accent);color:#fff}
+li.off .r-tick{border-style:dashed;border-color:#CBD2DD}
+
+.r-credit{background:#fff;border:1px dashed #B9C6DA;border-radius:8px;padding:9px 11px;margin-bottom:10px}
+.r-clab{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.r-ctext{font-size:13.5px;color:var(--ink);margin-top:2px;line-height:1.45;font-weight:600}
+.r-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.r-time{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.r-cell{min-width:0}
+.r-lab{font-size:8.6px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.r-val{font-size:11.5px;color:var(--ink-2);overflow-wrap:anywhere;margin-top:2px;line-height:1.4}
+
+.r-policy{font-size:12px;color:var(--ink-2);margin:0;line-height:1.5}
+.r-nda p{font-size:11.5px}
+
+.r-claims{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.r-claims li{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.4}
+.r-claims b{font-weight:650;display:block;color:var(--ink)}
+.r-claims li.off b{color:var(--muted)}
+.r-adet{display:block;font-size:10.5px;color:var(--muted-2);margin-top:1px}
+.r-adet.blank{font-style:italic}
+.r-note p{font-size:12px;color:var(--ink-2);margin:0;line-height:1.5;border-left:2px solid var(--accent-soft);padding-left:10px}
+.r-notlist{margin:0;padding-left:15px;font-size:10.5px;color:var(--muted);line-height:1.45}
+.r-notlist li{margin-bottom:2px}
+.r-table{width:100%;border-collapse:collapse;font-size:11px}
+.r-table th{text-align:left;font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;padding:4px 7px 4px 0;border-bottom:1px solid var(--line)}
+.r-table td{padding:4px 7px 4px 0;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2);line-height:1.4}
+.r-table tr:last-child td{border-bottom:0}
+.r-table .d{width:92px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.r-log{list-style:none;margin:0;padding:0}
+.r-log li{display:flex;gap:10px;font-size:11px;line-height:1.45;padding:4px 0;border-bottom:1px solid var(--line-2)}
+.r-log li:last-child{border-bottom:0}
+.r-log .d{width:86px;flex:0 0 86px;font-family:var(--mono);font-size:10px;color:var(--muted);padding-top:1px}
+.r-log .t{color:var(--ink-2)}
+.r-histnote{display:none}
+
+.r-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:20px;padding-top:10px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted-2)}
+.r-wm{display:none}
+
+/* acknowledgement */
+.ack{background:#F7F9FC;border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-top:16px;break-inside:avoid}
+.ack h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin:0 0 6px;font-weight:800}
+.ack p{font-size:11.5px;color:var(--muted);margin:0 0 9px;line-height:1.5}
+.ackform{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.ackform input{flex:1;min-width:150px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;font-size:12.5px;background:#fff;outline:none}
+.ackform input:focus{border-color:#8FA8CC;box-shadow:0 0 0 3px rgba(42,78,140,.1)}
+.ackform button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:7px;padding:7px 12px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.ackform button.ghost{background:#fff;color:var(--accent)}
+.ackcond{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.ackcond input{flex:1;min-width:220px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;font-size:12px;background:#fff;outline:none}
+.ackline{display:none;font-size:12.5px;color:var(--ink);background:#fff;border:1px dashed #B9C6DA;border-radius:7px;padding:9px 11px;margin-top:9px;line-height:1.5}
+.ackline.show{display:block}
+.ackline b{font-weight:700}
+.ackblank{display:none;font-size:11.5px;color:var(--muted-2);margin-top:8px}
+
+.pagefoot{max-width:900px;margin:0 auto 44px;padding:0 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2)}
+.pagefoot a{color:var(--muted)}
+
+.err{max-width:560px;margin:80px auto;padding:30px 32px;background:#fff;border:1px solid var(--line);border-radius:14px;text-align:center}
+.err h1{font-size:21px;letter-spacing:-.02em;margin:0 0 10px}
+.err p{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 15px;border-radius:9px;font-size:12.5px;opacity:0;pointer-events:none;transition:.18s;z-index:40}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .wrap{padding:0 12px}
+  .sheet{padding:22px 17px 20px;margin:12px 0 22px}
+  .r-list,.r-list.two,.r-two{grid-template-columns:1fr}
+  .r-time{grid-template-columns:1fr 1fr}
+  .r-stat.wide{width:100%}
+}
+
+@media print{
+  @page{size:A4 portrait;margin:9mm 10mm}
+  html,body{background:#fff}
+  .bar,.pagefoot,#toast{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .sheet{border:0;box-shadow:none;margin:0;padding:0;border-radius:0;overflow:visible}
+  .r-head{padding-bottom:6px}
+  .r-eyebrow{font-size:8.2px;letter-spacing:.18em}
+  .r-title{font-size:23px;margin:3px 0 2px}
+  .r-meta{font-size:10.6px}
+  .r-snap{font-size:8.2px;margin-top:2px}
+  .r-hero{margin-top:7px;padding:7px 10px 6px}
+  .r-herotop{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+  .r-what{grid-column:auto;margin:0 12px 0 0}
+  .r-what{font-size:7.8px}
+  .r-stat b{font-size:15px}
+  .r-stat span{font-size:7.4px;max-width:72px}
+  .r-stat.wide b{font-size:11px}
+  .r-scope{font-size:9.8px;margin-top:5px}
+  .r-fine{font-size:7.6px;margin-top:2px}
+  .r-sec{margin-top:6px}
+  .r-sec h2{font-size:8.2px;margin-bottom:4px;letter-spacing:.13em}
+  .r-n{font-size:6.6px;padding:1px 4px}
+  .r-list li{font-size:8.9px;line-height:1.28;gap:6px}
+  .r-list{gap:4px 20px}
+  .r-tick{width:10px;height:10px;flex-basis:10px;font-size:6.6px;border-radius:2px;margin-top:1px}
+  .r-credit{padding:7px 9px;margin-bottom:7px}
+  .r-clab{font-size:7px}
+  .r-ctext{font-size:11px}
+  .r-lab{font-size:6.8px}
+  .r-val{font-size:9.4px;margin-top:1px}
+  .r-policy{font-size:9.2px;line-height:1.4}
+  .r-claims{gap:2px}
+  .r-claims li{font-size:8.9px;line-height:1.28;gap:6px}
+  .r-claims b{font-weight:650}
+  .r-adet{font-size:8.4px}
+  .r-note p{font-size:8.8px;padding-left:8px;line-height:1.38}
+  .r-notlist{font-size:7.5px;line-height:1.32;padding-left:11px}
+  .r-table{font-size:9px}
+  .r-table th{font-size:6.8px;padding:2px 6px 2px 0}
+  .r-table td{padding:2px 6px 2px 0;line-height:1.35}
+  .r-table .d{width:74px;font-size:8px}
+  .r-log{columns:2;column-gap:16px}
+  .r-log li{font-size:7.8px;line-height:1.35;padding:1px 0;border-bottom:0;break-inside:avoid}
+  .r-log .d{width:50px;flex:0 0 50px;font-size:6.8px}
+  .r-history{display:none}
+  .r-foot{flex-wrap:wrap}
+  .r-histnote{display:block;flex:1 0 100%;order:3;font-size:7.2px;color:#6F798B}
+  .r-foot{font-size:7.8px;margin-top:7px;padding-top:4px}
+  .ack{padding:4px 8px;margin-top:5px;background:#fff;border:1px solid #D8DEE8}
+  .ack h3{display:none}
+  .ack p{display:none}
+  .ackform,.ackcond{display:none!important}
+  .ackline{display:block!important;border:0;padding:0;margin:0;font-size:9.4px;background:transparent}
+  .ackline.show{border:0}
+  .ackblank{display:block;font-size:9.4px;margin-top:2px}
+  .r-wm{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg);
+    font-size:17px;font-weight:800;letter-spacing:.05em;color:rgba(42,78,140,.09);white-space:nowrap;z-index:0;pointer-events:none}
+  .r-head,.r-hero,.r-sec,.r-foot,.ack{position:relative;z-index:1}
+  .r-sec{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="in wrap">
+    <span class="nm">Permission record</span>
+    <span class="sp"><span class="sq"></span>Opens without an account · nothing tracked</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="host"><div class="sheet" style="color:#8A92A2;font-size:13px">Reading the record…</div></div>
+</div>
+
+<div class="pagefoot">
+  <span>Sent with <a href="index.html">ShowClear</a> · a COREBRIDGE tool</span>
+  <span>Not a public page: the link holds this record, and search engines are asked not to index it.</span>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="clear.js"></script>
+<script>
+(function(){
+"use strict";
+var host=document.getElementById('host');
+function fail(msg){
+  document.title='Permission record — link incomplete';
+  host.innerHTML='<div class="err"><h1>This record link is incomplete.</h1>'+
+    '<p>'+SC.esc(msg)+'</p><p>Ask the person who sent it to copy the whole link again — some chat apps cut long links in half. The PDF they printed is the same record.</p></div>';
+}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2200);}
+function copy(t,msg){
+  var ok=function(){toast(msg||'Copied');};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){legacy();});}
+  else legacy();
+  function legacy(){
+    try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(msg||'Copied');}
+    catch(e){toast('Press and hold to copy');}
+  }
+}
+
+var ACKKEY='sc_ack';
+var record=null;
+
+function ackPanel(){
+  return '<section class="ack" id="ack">'+
+    '<h3>If this is right</h3>'+
+    '<p>Put your name and role, add anything you want to change, then press the button. The line that appears is the confirmation: send it back in the email you already have open, or keep the printed copy. This page sends nothing anywhere — there is no server behind it.</p>'+
+    '<div class="ackform"><input id="ackName" type="text" maxlength="60" placeholder="Your name" autocomplete="off" aria-label="Your name">'+
+    '<input id="ackRole" type="text" maxlength="60" placeholder="Role, if you want it on the record" autocomplete="off" aria-label="Your role">'+
+    '<button id="ackBtn" type="button">Record that this is agreed</button></div>'+
+    '<div class="ackcond"><input id="ackCond" type="text" maxlength="160" placeholder="One change, if you need one — “web and LinkedIn only, no logo”" autocomplete="off" aria-label="A change to the scope">'+
+    '<button class="ghost" id="ackCopy" type="button">Copy the line</button></div>'+
+    '<div class="ackline" id="ackLine"></div>'+
+    '<div class="ackblank" id="ackBlank">Agreed by ______________________  role ______________________  on ______________________</div>'+
+    '</section>';
+}
+
+function lineFor(name,role,cond,when){
+  var t='Permission for “'+(record||'this project')+'” recorded by '+name+(role?', '+role:'')+
+    ' on '+SC.fmtDateTime(when)+'. Scope as shown on the record I was sent.'+
+    (cond?' One change: '+cond+'.':'');
+  return t;
+}
+
+function showAck(name,role,cond,when){
+  var line=document.getElementById('ackLine');
+  if(!line) return;
+  line.innerHTML='Permission for “'+SC.esc(record||'this project')+'” recorded by <b>'+SC.esc(name)+'</b>'+
+    (role?', '+SC.esc(role):'')+' on '+SC.esc(SC.fmtDateTime(when))+'. Scope as shown on the record I was sent.'+
+    (cond?' One change: '+SC.esc(cond)+'.':'');
+  line.classList.add('show');
+  var blank=document.getElementById('ackBlank');
+  if(blank) blank.style.display='none';
+}
+
+function wireAck(){
+  var btn=document.getElementById('ackBtn');
+  if(!btn) return;
+  btn.addEventListener('click',function(){
+    var name=(document.getElementById('ackName').value||'').trim();
+    var role=(document.getElementById('ackRole').value||'').trim();
+    var cond=(document.getElementById('ackCond').value||'').trim();
+    if(!name){toast('Put your name first, or print the page and write it after.');document.getElementById('ackName').focus();return;}
+    var when=new Date().toISOString();
+    try{localStorage.setItem(ACKKEY,JSON.stringify({name:name,role:role,cond:cond,when:when,hash:location.hash.slice(0,40)}));}catch(e){}
+    showAck(name,role,cond,when);
+    toast('Recorded on this page');
+  });
+  document.getElementById('ackCopy').addEventListener('click',function(){
+    var line=document.getElementById('ackLine');
+    if(!line.classList.contains('show')){toast('Record your name first.');return;}
+    copy('Permission for '+(record||'this project')+': '+line.textContent.trim(),'Line copied — paste it into your reply');
+  });
+}
+
+var raw=location.hash.replace(/^#/,'');
+if(!raw){
+  fail('The link has no record data in it.');
+}else{
+  SC.decode(raw).then(function(r){
+    if(!r||!r.project) throw new Error('missing project name');
+    record=r.project;
+    document.title=r.project+' — permission record';
+    host.innerHTML='<article class="sheet">'+SC.renderRecord(r)+ackPanel()+'</article>';
+    try{
+      var saved=JSON.parse(localStorage.getItem(ACKKEY)||'null');
+      if(saved&&saved.hash===location.hash.slice(0,40)&&saved.name) showAck(saved.name,saved.role,saved.cond,saved.when);
+    }catch(e){}
+    wireAck();
+    if(/[?&]print=1/.test(location.search)) setTimeout(function(){window.print();},350);
+  }).catch(function(err){
+    fail('The record data could not be read ('+(err&&err.message?err.message:'unknown error')+').');
+  });
+}
+})();
+</script>
+</body>
+</html>
