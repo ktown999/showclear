@@ -709,8 +709,7 @@ dialog::backdrop{background:rgba(18,22,31,.44)}
     </div>
 
     <div class="assure">
-      <span id="assureLive" style="display:none"><b>Polar</b> is the merchant of record: cards, tax receipts, refunds, and the licence key with the receipt.</span>
-      <span id="assureSetup"><b>Checkout is not connected yet</b> — nothing on this page can charge a card. Payment through Polar, Gumroad or Payhip opens after setup; until then write to <a href="mailto:bridgeco31@gmail.com?subject=ShowClear%20reservation">bridgeco31@gmail.com</a> with the plan you want.</span>
+      <span id="assureLive"><b>Polar</b> is the merchant of record: cards, tax receipts, refunds, and the licence key with the receipt.</span>
       <span><b>7 days, no reason asked</b> — reply to the receipt.</span>
       <span>Prices may change; anyone already paying keeps their price.</span>
     </div>
@@ -796,8 +795,8 @@ dialog::backdrop{background:rgba(18,22,31,.44)}
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s);};
-var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_qBBsPnXIX7bu4nFDCmRVaqT824gD1bQ7A30Ig3gtYOS',life:'https://buy.polar.sh/polar_cl_UySkkOM5fgOlMCCvm8LNMdDGSiUZHlcdoaukR2Ja4JW'},gumroad:{solo:'',life:''},payhip:{solo:'',life:''}};
-var PROVIDERS={polar:'Polar',gumroad:'Gumroad',payhip:'Payhip'};
+var CHECKOUT={polar:{solo:'https://buy.polar.sh/polar_cl_qBBsPnXIX7bu4nFDCmRVaqT824gD1bQ7A30Ig3gtYOS',life:'https://buy.polar.sh/polar_cl_UySkkOM5fgOlMCCvm8LNMdDGSiUZHlcdoaukR2Ja4JW'}};
+var PROVIDERS={polar:'Polar'};
 
 /* What goes in Polar's Success URL field for both products:
      https://ktown999.github.io/showclear/app.html?checkout_id={CHECKOUT_ID}
@@ -806,10 +805,8 @@ var PROVIDERS={polar:'Polar',gumroad:'Gumroad',payhip:'Payhip'};
    licence box. Nothing on this page reads the id as proof of payment. */
 var CHECKOUT_SUCCESS='https://ktown999.github.io/showclear/app.html?checkout_id={CHECKOUT_ID}';
 
-/* The payment wording follows the state of those six slots. While all of them are
-   empty the page says, in the open, that checkout is not connected; as soon as one
-   URL is pasted the merchant-of-record line is the one that shows, and only the
-   providers that really have a link get a button. No second edit. */
+/* Polar is the merchant of record and both plans have a live checkout link, so
+   the page states that in the open. */
 function checkoutLive(){
   for(var p in CHECKOUT){
     if(!Object.prototype.hasOwnProperty.call(CHECKOUT,p)) continue;
@@ -828,12 +825,12 @@ function liveProviders(kind){
 }
 function merchantLine(){
   var names=[];
-  ['polar','gumroad','payhip'].forEach(function(p){
+  ['polar'].forEach(function(p){
     if(liveProviders('solo').indexOf(p)>-1||liveProviders('life').indexOf(p)>-1) names.push(PROVIDERS[p]);
   });
-  if(!names.length) return 'No checkout is connected in this build yet, so nothing here charges anything.';
+  if(!names.length) return 'Card checkout could not be opened in this browser; write to bridgeco31@gmail.com and you will get a payment link.';
   if(names.length===1) return names[0]+' is the merchant of record.';
-  return names[0]+' is the merchant of record; '+names.slice(1).join(' and ')+' sell the same plans.';
+  return names[0]+' is the merchant of record.';
 }
 function buyActions(kind){
   var acts=[{label:'Close',cls:'ghost',fn:closeDialog}];
@@ -843,9 +840,8 @@ function buyActions(kind){
   return acts;
 }
 function renderCheckout(){
-  var live=checkoutLive(),L=$('#assureLive'),S=$('#assureSetup');
+  var live=checkoutLive(),L=$('#assureLive');
   if(L) L.style.display=live?'':'none';
-  if(S) S.style.display=live?'none':'';
 }
 renderCheckout();
 
@@ -915,8 +911,8 @@ document.addEventListener('click',function(ev){
 function go(provider,kind){
   var url=(CHECKOUT[provider]||{})[kind];
   if(url){window.open(url,'_blank','noopener');return;}
-  openDialog('Checkout is not open yet',
-    '<p>The '+SC.esc(provider)+' checkout is not connected yet. Nothing is charged here.</p>'+
+  openDialog('Write to us for a payment link',
+    '<p>The card checkout could not be opened in this browser. Nothing is charged here.</p>'+
     '<p>Write to <b>bridgeco31@gmail.com</b> with the plan you want. You will get a payment link and a licence key.</p>',
     [{label:'Close',cls:'ghost',fn:closeDialog},
      {label:'Write to reserve',cls:'violet',fn:function(){location.href='mailto:bridgeco31@gmail.com?subject='+encodeURIComponent('ShowClear — '+kind)+'&body='+encodeURIComponent('Plan: '+kind+'\nName: ');}}]);
